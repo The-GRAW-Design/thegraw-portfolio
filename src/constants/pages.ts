@@ -10,7 +10,7 @@ export const HOME_PAGE = {
   },
   projects: {
     title: "Projetos",
-    body: "Um olhar sobre como estratégia, design e desenvolvimento dão forma a cada projeto.",
+    body: "Um olhar de como forjamos nossos projetos. Criamos visualmente o contexto que torna realidade, o intangível",
   },
   casesLabel: "Cases",
   /** Home "Cases" collages, in order (Figma 01 is Grupo Penguin). */
