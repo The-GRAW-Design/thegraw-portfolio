@@ -67,6 +67,9 @@ export function Header() {
             return;
           }
 
+          // Out of sight until then: the labels' letter rolls (Shuffle) show
+          // their own text even in a hidden row, so they go transparent too.
+          gsap.set(items, { yPercent: -140, opacity: 0 });
           let waiting = true;
           const reveal = (delay: number) => {
             if (!waiting) return;
