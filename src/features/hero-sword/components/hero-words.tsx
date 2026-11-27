@@ -15,10 +15,11 @@ const DELAYS = { scroll: [0, 0.35, 0.45], load: [0.5, 0.9, 1] } as const;
 
 /**
  * The home headline and its two lines (Figma "Desktop - 2" / "Mobile -
- * home"). When the site opens on the home, on desktop, they wait for the
- * first scroll (the hero shows its background alone until then); otherwise
- * (back from another page, or on phones) they rise on load as the knight
- * forms.
+ * home"). On desktop the title spans the screen above the sword and the two
+ * lines sit side by side under it (Figma "Group 34966"). When the site opens
+ * on the home, on desktop, they wait for the first scroll (the hero shows its
+ * background alone until then); otherwise (back from another page, or on
+ * phones) they rise on load as the knight forms.
  */
 export function HeroWords({ title, lines }: HeroWordsProps) {
   // Decided once per visit of the home; the markup is the same either way.
@@ -35,7 +36,7 @@ export function HeroWords({ title, lines }: HeroWordsProps) {
         split="chars"
         {...reveal}
         delay={delays[0]}
-        className="font-gothic text-headline-sm uppercase lg:absolute lg:top-365 lg:left-319 lg:w-1318 lg:text-headline lg:whitespace-nowrap"
+        className="font-gothic text-headline-sm uppercase lg:absolute lg:inset-x-0 lg:top-302 lg:text-center lg:text-headline-wide lg:whitespace-nowrap"
       >
         {title}
       </SplitReveal>
@@ -43,7 +44,7 @@ export function HeroWords({ title, lines }: HeroWordsProps) {
         split="lines"
         {...reveal}
         delay={delays[1]}
-        className="w-192 font-flex text-strap uppercase lg:absolute lg:top-659 lg:left-398 lg:w-auto lg:whitespace-nowrap"
+        className="w-192 font-flex text-strap uppercase lg:absolute lg:top-659 lg:left-279.5 lg:w-auto lg:font-medium lg:whitespace-nowrap"
       >
         {lines[0]}
       </SplitReveal>
@@ -51,7 +52,7 @@ export function HeroWords({ title, lines }: HeroWordsProps) {
         split="lines"
         {...reveal}
         delay={delays[2]}
-        className="w-193 font-flex text-strap uppercase lg:absolute lg:top-707 lg:right-875 lg:w-auto lg:text-right lg:whitespace-nowrap"
+        className="w-193 font-flex text-strap uppercase lg:absolute lg:top-659 lg:left-1060.5 lg:w-auto lg:font-medium lg:whitespace-nowrap"
       >
         {lines[1]}
       </SplitReveal>

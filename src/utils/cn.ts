@@ -46,6 +46,7 @@ const twMerge = extendTailwindMerge({
         // Site 2.0
         "headline",
         "headline-sm",
+        "headline-wide",
         "strap",
         "projects",
         "projects-sm",
