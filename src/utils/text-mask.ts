@@ -7,9 +7,29 @@ export type TextMask = {
 };
 
 /**
+ * Where each character of the element's text starts, from the page's own
+ * layout: kerning between every pair and the letter spacing included (the
+ * canvas measures the r–v pair of "Serviços" 3px tighter than the page).
+ * Null when the element holds more than its one text node.
+ */
+function characterOffsets(element: HTMLElement, length: number) {
+  const node = element.firstChild;
+  if (!(node instanceof Text) || node.length !== length || node.nextSibling)
+    return null;
+  const left = element.getBoundingClientRect().left;
+  const range = document.createRange();
+  return Array.from({ length }, (_, index) => {
+    range.setStart(node, index);
+    range.setEnd(node, index + 1);
+    return range.getBoundingClientRect().left - left;
+  });
+}
+
+/**
  * Draws an element's single line of text, opaque on transparent, as an image
  * for a CSS mask. Mirrors the CSS layout: glyphs sit on the line box
- * baseline and letter spacing follows every character.
+ * baseline, each where the page draws it, so the cut-out word matches the
+ * word it replaces letter for letter.
  */
 export function createTextMask(element: HTMLElement): TextMask | null {
   const style = getComputedStyle(element);
@@ -41,10 +61,14 @@ export function createTextMask(element: HTMLElement): TextMask | null {
   const baseline = bleed + (lineHeight - ascent - descent) / 2 + ascent;
   const spacing = parseFloat(style.letterSpacing) || 0;
 
-  // One glyph at a time, at the kerned advance plus the CSS letter spacing.
+  // One glyph at a time, where the page puts it; without the page's
+  // measures, at the canvas's kerned advance plus the CSS letter spacing.
+  const offsets = characterOffsets(element, text.length);
   for (let index = 0; index < text.length; index++) {
-    const x = context.measureText(text.slice(0, index)).width;
-    context.fillText(text[index], bleed + x + index * spacing, baseline);
+    const x =
+      offsets?.[index] ??
+      context.measureText(text.slice(0, index)).width + index * spacing;
+    context.fillText(text[index], bleed + x, baseline);
   }
 
   return { url: canvas.toDataURL(), width, height, bleed };
