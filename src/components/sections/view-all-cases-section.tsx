@@ -11,7 +11,7 @@ const ROLL =
  * Figma "Frame 35025": a band over a heavily blurred photo (167px; 132px on
  * phones, where it closes the cases screen), to all the projects. On hover
  * (Figma 3472:659) the small label rolls up and away while the big one rolls
- * in from below, growing to fill the band.
+ * in from below, centred, growing to the Figma size.
  */
 export function ViewAllCasesSection({ className }: { className?: string }) {
   return (
@@ -41,7 +41,7 @@ export function ViewAllCasesSection({ className }: { className?: string }) {
         <span
           aria-hidden
           className={cn(
-            "absolute top-1/2 text-center font-flex text-band-xl whitespace-nowrap uppercase opacity-0 max-lg:hidden lg:left-233 lg:w-1338",
+            "absolute inset-x-0 top-1/2 text-center font-flex text-band-xl whitespace-nowrap uppercase opacity-0 max-lg:hidden",
             "-translate-y-1/4 scale-25 -rotate-x-90 group-hover:-translate-y-1/2 group-hover:scale-100 group-hover:rotate-x-0 group-hover:opacity-100 group-focus-visible:-translate-y-1/2 group-focus-visible:scale-100 group-focus-visible:rotate-x-0 group-focus-visible:opacity-100",
             ROLL,
           )}
