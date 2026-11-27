@@ -1,13 +1,17 @@
 import Image from "next/image";
 import { TransitionLink } from "@/features/page-transition";
-import { GlareHover } from "@/components/ui/react-bits/glare-hover";
-import { ShuffleText } from "@/components/ui/shuffle-text";
 import { HOME_PAGE } from "@/constants/pages";
 import { cn } from "@/utils/cn";
 
+/** Both labels roll over the same drum, in the hover time. */
+const ROLL =
+  "transition-[transform,translate,scale,rotate,opacity] duration-400 ease-expo motion-reduce:transition-none";
+
 /**
  * Figma "Frame 35025": a band over a heavily blurred photo (167px; 132px on
- * phones, where it closes the cases screen), to all the projects.
+ * phones, where it closes the cases screen), to all the projects. On hover
+ * (Figma 3472:659) the small label rolls up and away while the big one rolls
+ * in from below, growing to fill the band.
  */
 export function ViewAllCasesSection({ className }: { className?: string }) {
   return (
@@ -17,7 +21,7 @@ export function ViewAllCasesSection({ className }: { className?: string }) {
     >
       <TransitionLink
         href="/cases/all"
-        className="group relative flex h-132 items-center justify-center overflow-hidden text-white lg:h-167"
+        className="group relative flex h-132 items-center justify-center overflow-hidden text-white perspective-[60rem] lg:h-167"
       >
         <Image
           src={HOME_PAGE.viewAllImage}
@@ -26,18 +30,23 @@ export function ViewAllCasesSection({ className }: { className?: string }) {
           height={360}
           className="absolute -top-629 -left-262 h-1345 w-2390 max-w-none blur-band transition-transform duration-700 ease-power3 group-hover:scale-110"
         />
-        {/* A streak runs along the band on hover (React Bits GlareHover). */}
-        <GlareHover
-          borderRadius="0"
-          glareOpacity={0.35}
-          glareAngle={-70}
-          glareSize={18}
-          rimGlint={false}
-          transitionDuration={1100}
-          className="absolute inset-0 border-0"
-        />
-        <span className="relative font-flex text-band">
-          <ShuffleText>{HOME_PAGE.viewAllCases}</ShuffleText>
+        <span
+          className={cn(
+            "relative font-flex text-band group-hover:-translate-y-full group-hover:rotate-x-90 group-hover:opacity-0 group-focus-visible:-translate-y-full group-focus-visible:rotate-x-90 group-focus-visible:opacity-0",
+            ROLL,
+          )}
+        >
+          {HOME_PAGE.viewAllCases}
+        </span>
+        <span
+          aria-hidden
+          className={cn(
+            "absolute top-1/2 text-center font-flex text-band-xl whitespace-nowrap uppercase opacity-0 max-lg:hidden lg:left-233 lg:w-1338",
+            "-translate-y-1/4 scale-25 -rotate-x-90 group-hover:-translate-y-1/2 group-hover:scale-100 group-hover:rotate-x-0 group-hover:opacity-100 group-focus-visible:-translate-y-1/2 group-focus-visible:scale-100 group-focus-visible:rotate-x-0 group-focus-visible:opacity-100",
+            ROLL,
+          )}
+        >
+          {HOME_PAGE.viewAllCases}
         </span>
       </TransitionLink>
     </section>

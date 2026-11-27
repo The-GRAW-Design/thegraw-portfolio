@@ -56,6 +56,7 @@ const twMerge = extendTailwindMerge({
         "together-copy",
         "proposal-sm",
         "band",
+        "band-xl",
         "counter-sm",
         "hotbar",
         "footer-link",
