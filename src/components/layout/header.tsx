@@ -1,6 +1,7 @@
 "use client";
 
-import { TransitionLink } from "@/features/page-transition";
+import { HERO_REVEAL_SCROLL } from "@/features/hero-sword/utils/reveal";
+import { isOpeningPage, TransitionLink } from "@/features/page-transition";
 import { loopedScroll } from "@/features/scroll-loop";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -26,23 +27,71 @@ export function Header() {
   }, [menuOpen]);
 
   // First load: the logo and the menu button drop in, after the page starts.
+  // When the site opens on the home, the hero shows alone: they wait for the
+  // first scroll (or a Tab press, so the keyboard can reach them).
   useGSAP(
     () => {
-      // Hidden in the markup, so nothing shows before it drops in.
-      gsap.set("[data-header-row]", { visibility: "visible" });
+      const row = "[data-header-row]";
+      const items = "[data-header-item]";
       const media = gsap.matchMedia();
-      media.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-header-item]", {
-          yPercent: -140,
-          opacity: 0,
-          duration: DURATION.enter,
-          ease: EASE.expo,
-          stagger: 0.1,
-          delay: 0.5,
-          // The classes own these again (the button fades with the menu).
-          clearProps: "transform,opacity",
-        });
-      });
+      media.add(
+        {
+          motion: "(prefers-reduced-motion: no-preference)",
+          reduce: "(prefers-reduced-motion: reduce)",
+        },
+        (context) => {
+          // Hidden in the markup, so nothing shows before it drops in.
+          if (context.conditions?.reduce) {
+            gsap.set(row, { visibility: "visible" });
+            return;
+          }
+          const dropIn = (delay: number) => {
+            gsap.set(row, { visibility: "visible" });
+            gsap.fromTo(
+              items,
+              { yPercent: -140, opacity: 0 },
+              {
+                yPercent: 0,
+                opacity: 1,
+                duration: DURATION.enter,
+                ease: EASE.expo,
+                stagger: 0.1,
+                delay,
+                // The classes own these again (the button fades with the menu).
+                clearProps: "transform,opacity",
+              },
+            );
+          };
+          if (pathname !== "/" || !isOpeningPage()) {
+            dropIn(0.5);
+            return;
+          }
+
+          let waiting = true;
+          const reveal = (delay: number) => {
+            if (!waiting) return;
+            waiting = false;
+            window.removeEventListener("keydown", onKeyDown);
+            dropIn(delay);
+          };
+          const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Tab") reveal(0);
+          };
+          window.addEventListener("keydown", onKeyDown);
+          const trigger = ScrollTrigger.create({
+            start: HERO_REVEAL_SCROLL,
+            end: "max",
+            onEnter: (self) => {
+              self.kill();
+              reveal(0.25);
+            },
+          });
+          return () => {
+            trigger.kill();
+            window.removeEventListener("keydown", onKeyDown);
+          };
+        },
+      );
       return () => media.revert();
     },
     { scope: headerRef },
@@ -71,6 +120,18 @@ export function Header() {
 
       // Hide while scrolling down, show again on the way up. On a looping
       // page the scroll jumps back to the start: follow the unrolled one.
+      // It stays while the page holds on a `[data-header-stay]` stretch (the
+      // home hero, until "Projetos" comes up).
+      const stay = document.querySelector<HTMLElement>("[data-header-stay]");
+      const hideAfter = () =>
+        stay
+          ? Math.max(
+              HIDE_AFTER,
+              stay.getBoundingClientRect().bottom +
+                window.scrollY -
+                window.innerHeight,
+            )
+          : HIDE_AFTER;
       let hidden = false;
       let last = loopedScroll(window.scrollY);
       ScrollTrigger.create({
@@ -82,7 +143,7 @@ export function Header() {
           last = scroll;
           if (direction === 0) return;
           const shouldHide =
-            direction === 1 && scroll > HIDE_AFTER && !menuOpenRef.current;
+            direction === 1 && scroll > hideAfter() && !menuOpenRef.current;
           if (shouldHide === hidden) return;
           hidden = shouldHide;
           gsap.to(header, {
