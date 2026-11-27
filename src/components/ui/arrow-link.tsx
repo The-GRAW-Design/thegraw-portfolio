@@ -10,6 +10,7 @@ type ArrowLinkProps = {
   className?: string;
   /** Size of the arrow box (20px by default). */
   iconClassName?: string;
+  onClick?: () => void;
 };
 
 const TONES = {
@@ -39,10 +40,12 @@ export function ArrowLink({
   tone = "light",
   className,
   iconClassName,
+  onClick,
 }: ArrowLinkProps) {
   return (
     <a
       href={href}
+      onClick={onClick}
       className={cn(
         "group inline-flex items-center gap-8 text-caption uppercase",
         TONES[tone].text,

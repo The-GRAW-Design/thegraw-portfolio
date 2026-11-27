@@ -152,6 +152,18 @@
   --text-menu-word--letter-spacing: -0.02em;
   --text-menu-close: max(2.347rem, calc(var(--fluid) * 37.552));
   --text-menu-close--line-height: 1.2;
+  /*
+   * Phone menu (Figma "Mobile - Menu"): in the panel's own px, which shrink
+   * with it on screens shorter than the Figma frame (see `SiteMenu`).
+   */
+  --text-menu-word-sm: calc(var(--spacing) * 71);
+  --text-menu-word-sm--line-height: 0.93;
+  --text-menu-word-sm--letter-spacing: -0.02em;
+  --text-menu-close-sm: calc(var(--spacing) * 29.62);
+  --text-menu-close-sm--line-height: 1.2;
+  --text-menu-cta: calc(var(--spacing) * 23.2);
+  --text-menu-cta--line-height: 0.93;
+  --text-menu-cta--letter-spacing: -0.04em;
   --text-small-sm: 1.1594rem;
   --text-small-sm--line-height: 1.04;
 
