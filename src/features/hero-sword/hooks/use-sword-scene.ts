@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { SwordMode } from "@/features/hero-sword/types";
+import type { DeviceTilt } from "@/hooks/use-device-tilt";
 import { heroWaitsForScroll } from "@/features/hero-sword/utils/intro";
 import { mixPose, slotPose } from "@/features/hero-sword/utils/pose";
 import {
@@ -25,6 +26,11 @@ const MODEL_LENGTH = MODEL.pommel - MODEL.tip;
 const MODEL_MID = (MODEL.pommel + MODEL.tip) / 2;
 /** Idle motion: float (px), roll around the blade and cursor tilt (rad). */
 const IDLE = { float: 5, roll: 0.14, tiltX: 0.16, tiltY: 0.28 };
+/**
+ * Phones: on top of the lean, the sword slides this far (px) the way the
+ * phone tilts, a parallax over the page.
+ */
+const TILT_SHIFT = 24;
 /**
  * Phones: the upright sword turns slowly around its blade in the hero (like
  * a model viewer turntable, 20°/s).
@@ -69,11 +75,15 @@ function disposeObject(root: THREE.Object3D) {
  * - scroll: while "Projetos" comes up, it turns over and settles into its
  *   slot there, upright on desktop, flat on phones;
  * - idle: floats, rolls a little and leans toward the cursor; on phones it
- *   turns slowly around its blade instead.
+ *   turns slowly around its blade instead, and leans and slides with the
+ *   tilt of the phone (`deviceTilt`).
  * Renders only while the hero or "Projetos" is on screen (the stack also
  * holds the cases, which cover the hero); disposes everything.
  */
-export function useSwordScene(containerRef: RefObject<HTMLDivElement | null>) {
+export function useSwordScene(
+  containerRef: RefObject<HTMLDivElement | null>,
+  deviceTilt: RefObject<DeviceTilt>,
+) {
   useEffect(() => {
     const container = containerRef.current;
     const stack = container?.closest<HTMLElement>("[data-hero-stack]");
@@ -220,14 +230,21 @@ export function useSwordScene(containerRef: RefObject<HTMLDivElement | null>) {
         toHilt.y * reach * intro.travel +
         Math.sin(time * 0.9) * IDLE.float * (1 - intro.travel);
 
+      // The cursor, or the phone's tilt (both -1–1 on the screen axes).
+      const input = finePointer ? pointer : deviceTilt.current;
       const lag = 1 - Math.pow(0.92, frames);
-      tilt.x += (pointer.y - tilt.x) * lag;
-      tilt.y += (pointer.x - tilt.y) * lag;
+      tilt.x += (input.y - tilt.x) * lag;
+      tilt.y += (input.x - tilt.y) * lag;
+      const shift = finePointer ? 0 : TILT_SHIFT * (1 - intro.travel);
 
       // Turns over once while it settles into "Projetos".
       const turn = eased * Math.PI * 2;
       const lift = Math.sin(Math.PI * eased) * pose.length * 0.22;
-      pivot.position.set(x - viewport.width / 2, viewport.height / 2 - y, lift);
+      pivot.position.set(
+        x + tilt.y * shift - viewport.width / 2,
+        viewport.height / 2 - (y + tilt.x * shift),
+        lift,
+      );
       pivot.rotation.set(
         intro.spin + turn + spin + tilt.x * IDLE.tiltX,
         tilt.y * IDLE.tiltY,
@@ -401,5 +418,5 @@ export function useSwordScene(containerRef: RefObject<HTMLDivElement | null>) {
       resetSwordWake();
       delete stack.dataset.sword;
     };
-  }, [containerRef]);
+  }, [containerRef, deviceTilt]);
 }
