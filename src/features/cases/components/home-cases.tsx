@@ -53,22 +53,17 @@ const PARALLAX = {
   desktop: { main: MAIN_PARALLAX, pieces: PIECE_PARALLAX },
   phone: { main: 12, pieces: 48 },
 } as const;
-/** Where the collage box sits from the stage center, in design px (its CSS). */
-const BOX_FROM_CENTER = {
-  desktop: { x: 668, y: 327.5 },
-  phone: { x: 176.5, y: 157 },
-} as const;
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
 /**
  * Figma home "Cases" (1920×1080; phones "iPhone 16 - 2"): the collages of
  * the cases page, one at a time, stepped through by the scroll while the
- * section stays pinned. The collage moves like the cases page's: the pieces
- * float and follow the cursor, the hovered one pops and pushes the others
- * away, and they make room for the cursor over the main image; on phones
- * they follow the tilt (left tilts move them left). Phones use the portrait collage
- * and keep the "Ver todos" band at the bottom of the same screen.
+ * section stays pinned. The pieces float and follow the cursor, each at its
+ * depth, and the hovered one pops; none of them backs away from the cursor
+ * (as they do on the cases page). On phones they follow the tilt (left tilts
+ * move them left). Phones use the portrait collage and keep the "Ver todos"
+ * band at the bottom of the same screen.
  */
 type HomeCasesProps = {
   /** Phones: the "Ver todos" band, kept at the bottom of the pinned screen. */
@@ -94,7 +89,7 @@ export function HomeCases({ band }: HomeCasesProps) {
   const collageSize = desktop ? COLLAGE_SIZE : COLLAGE_SIZE_MOBILE;
   const current = CASES[active];
 
-  const { repelRef, onPieceEnter, onPieceLeave } = usePieceVisibility({
+  const { onPieceEnter, onPieceLeave } = usePieceVisibility({
     innerRefs,
     activeIndex: active,
     caseKey: String(active),
@@ -161,27 +156,20 @@ export function HomeCases({ band }: HomeCasesProps) {
       let position = 0;
       let shown = 0;
 
-      const pointer = { x: 0, y: 0, clientX: 0, clientY: 0, inside: false };
+      const pointer = { x: 0, y: 0 };
       const onPointerMove = (event: PointerEvent) => {
         if (event.pointerType !== "mouse") return;
         const bounds = stage.getBoundingClientRect();
         pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
         pointer.y = ((event.clientY - bounds.top) / bounds.height) * 2 - 1;
-        pointer.clientX = event.clientX;
-        pointer.clientY = event.clientY;
-        pointer.inside = true;
       };
       const onPointerLeave = () => {
         pointer.x = 0;
         pointer.y = 0;
-        pointer.inside = false;
       };
       const smooth = { x: 0, y: 0 };
       const movePieces = createPieceMotion(collage);
       const strength = desktop ? PARALLAX.desktop : PARALLAX.phone;
-      const fromCenter = desktop
-        ? BOX_FROM_CENTER.desktop
-        : BOX_FROM_CENTER.phone;
 
       const tick = (time: number, deltaTime: number) => {
         // One case per stretch of scroll: the stack eases to the nearest.
@@ -221,31 +209,19 @@ export function HomeCases({ band }: HomeCasesProps) {
           slide.style.visibility = distance > 1.25 ? "hidden" : "visible";
         });
 
-        // The cursor in collage design px (the case on stage sits at the
-        // stage center, like the CSS of its box).
-        let cursor: { x: number; y: number } | null = null;
-        if (still && desktop && pointer.inside) {
-          const bounds = stage.getBoundingClientRect();
-          cursor = {
-            x:
-              (pointer.clientX - bounds.left - bounds.width / 2) / unit +
-              fromCenter.x,
-            y:
-              (pointer.clientY - bounds.top - bounds.height / 2) / unit +
-              fromCenter.y,
-          };
-        }
         const offsets = movePieces({
           frames,
           time,
           still,
           // The cursor as it is (cases page); the tilt already eased.
           input: desktop ? pointer : smooth,
-          cursor,
+          // Nothing backs away from the cursor: no room made around it, no
+          // push from the hovered piece.
+          cursor: null,
           unit,
           amplitude: unit,
           parallax: strength.pieces,
-          repel: repelRef.current,
+          repel: null,
         });
         offsets.forEach(({ x, y }, index) => {
           const transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
