@@ -41,8 +41,13 @@ export function HeroSection() {
         />
       </section>
       {/* The hold: the hero stays alone on screen while its words and the
-          sword come in, before "Projetos" rises over it. */}
-      <div aria-hidden data-header-theme="light" className="h-[70svh]" />
+          sword come in, before "Projetos" rises over it (the header stays). */}
+      <div
+        aria-hidden
+        data-header-theme="light"
+        data-header-stay
+        className="h-[70svh]"
+      />
     </>
   );
 }
