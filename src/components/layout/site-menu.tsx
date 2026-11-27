@@ -179,40 +179,40 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
           className="absolute inset-0"
         >
           {/* Phones: one right-aligned column under "Voltar". Desktop: two
-              columns, the right one starting early enough for its words to
-              be pushed by the thumbnail like the left one, inside the panel. */}
+              columns; a hovered word opens its thumbnail after it, in the
+              room left before the next column, without moving any word. */}
           <ul className="absolute top-132.5 right-53 flex w-256 flex-col items-end gap-41 lg:top-146 lg:right-auto lg:left-101 lg:grid lg:w-auto lg:grid-flow-col lg:grid-cols-[calc(var(--spacing)*568)_auto] lg:grid-rows-2 lg:gap-x-0 lg:gap-y-54">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
                   aria-current={pathname === link.href ? "page" : undefined}
-                  className="group relative flex items-center lg:-ml-8"
+                  className="group relative flex items-center"
                   onClick={onClose}
                 >
-                  <span
-                    data-menu-visual
-                    aria-hidden
-                    className="relative hidden h-112 w-0 shrink-0 overflow-hidden rounded-[calc(var(--spacing)*4.8)] transition-[width] duration-800 ease-menu-visual group-hover:w-168 group-focus-visible:w-168 lg:mr-8 lg:block"
-                  >
-                    <Image
-                      src={link.visual}
-                      alt=""
-                      fill
-                      sizes="(min-width: 64rem) 9vw, 67px"
-                      className="object-cover"
-                    />
-                  </span>
                   {/* The clip, sized like the word so its em are the word's, leaves
                       room for accents above and descenders below the 0.93
                       line ("j" of Projetos, "ç" of Serviços). */}
-                  <span className="-my-[0.15em] -mr-[0.06em] block overflow-hidden py-[0.15em] pr-[0.06em] pl-8 font-flex text-menu-word lg:-ml-[0.06em] lg:pr-8 lg:pl-[0.06em]">
+                  <span className="-my-[0.15em] -mr-[0.06em] block shrink-0 overflow-hidden py-[0.15em] pr-[0.06em] pl-8 font-flex text-menu-word lg:-ml-[0.06em] lg:pr-8 lg:pl-[0.06em]">
                     <span
                       data-menu-link
                       className="block text-[color:var(--menu-link-tint,var(--color-menu-link))] transition-colors duration-300 ease-power3 will-change-transform group-data-knockout:text-transparent max-lg:lowercase"
                     >
                       {link.label}
                     </span>
+                  </span>
+                  <span
+                    data-menu-visual
+                    aria-hidden
+                    className="relative hidden h-74.75 w-0 shrink-0 overflow-hidden rounded-[calc(var(--spacing)*4.8)] transition-[width] duration-800 ease-menu-visual group-hover:w-112 group-focus-visible:w-112 lg:ml-16 lg:block"
+                  >
+                    <Image
+                      src={link.visual}
+                      alt=""
+                      fill
+                      sizes="(min-width: 64rem) 7vw, 67px"
+                      className="object-cover"
+                    />
                   </span>
                 </Link>
               </li>
