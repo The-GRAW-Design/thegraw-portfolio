@@ -171,7 +171,7 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
       />
       <div
         data-menu-panel
-        className="absolute top-24 right-17 left-14 h-576 overflow-hidden bg-menu [clip-path:polygon(0%_0%,100%_0%,100%_0%,0%_0%)] lg:inset-x-auto lg:top-31 lg:right-55 lg:h-629 lg:w-1339"
+        className="absolute top-24 right-17 left-14 h-576 overflow-hidden bg-menu [clip-path:polygon(0%_0%,100%_0%,100%_0%,0%_0%)] lg:inset-x-auto lg:top-31 lg:right-55 lg:h-629 lg:w-1420"
       >
         <nav
           data-menu-content
@@ -179,17 +179,31 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
           className="absolute inset-0"
         >
           {/* Phones: one right-aligned column under "Voltar". Desktop: two
-              columns; a hovered word opens its thumbnail after it, in the
-              room left before the next column, without moving any word. */}
-          <ul className="absolute top-132.5 right-53 flex w-256 flex-col items-end gap-41 lg:top-146 lg:right-auto lg:left-101 lg:grid lg:w-auto lg:grid-flow-col lg:grid-cols-[calc(var(--spacing)*568)_auto] lg:grid-rows-2 lg:gap-x-0 lg:gap-y-54">
+              columns; the panel is a little wider than the Figma one (1339),
+              so a word pushed by its thumbnail never reaches the next column
+              (Projetos into Serviços) and Serviços stays inside the panel. */}
+          <ul className="absolute top-132.5 right-53 flex w-256 flex-col items-end gap-41 lg:top-146 lg:right-auto lg:left-101 lg:grid lg:w-auto lg:grid-flow-col lg:grid-cols-[calc(var(--spacing)*650)_auto] lg:grid-rows-2 lg:gap-x-0 lg:gap-y-54">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
                   aria-current={pathname === link.href ? "page" : undefined}
-                  className="group relative flex items-center"
+                  className="group relative flex items-center lg:-ml-8"
                   onClick={onClose}
                 >
+                  <span
+                    data-menu-visual
+                    aria-hidden
+                    className="relative hidden h-112 w-0 shrink-0 overflow-hidden rounded-[calc(var(--spacing)*4.8)] transition-[width] duration-800 ease-menu-visual group-hover:w-168 group-focus-visible:w-168 lg:mr-8 lg:block"
+                  >
+                    <Image
+                      src={link.visual}
+                      alt=""
+                      fill
+                      sizes="(min-width: 64rem) 9vw, 67px"
+                      className="object-cover"
+                    />
+                  </span>
                   {/* The clip, sized like the word so its em are the word's, leaves
                       room for accents above and descenders below the 0.93
                       line ("j" of Projetos, "ç" of Serviços). */}
@@ -200,19 +214,6 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
                     >
                       {link.label}
                     </span>
-                  </span>
-                  <span
-                    data-menu-visual
-                    aria-hidden
-                    className="relative hidden h-74.75 w-0 shrink-0 overflow-hidden rounded-[calc(var(--spacing)*4.8)] transition-[width] duration-800 ease-menu-visual group-hover:w-112 group-focus-visible:w-112 lg:ml-16 lg:block"
-                  >
-                    <Image
-                      src={link.visual}
-                      alt=""
-                      fill
-                      sizes="(min-width: 64rem) 7vw, 67px"
-                      className="object-cover"
-                    />
                   </span>
                 </Link>
               </li>
