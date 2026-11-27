@@ -126,26 +126,40 @@ export function HomeCases({ band }: HomeCasesProps) {
     });
   };
 
+  // The pin, made once: remade later (when the media queries settle after
+  // hydration), its spacer would push down the triggers further down the
+  // page (the contact reveals, the footer coming out from under it) after
+  // they had measured, and they would play off screen. Measured first.
+  const pinRef = useRef<ScrollTrigger | null>(null);
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      if (!section || count === 0) return;
+      const pin = ScrollTrigger.create({
+        trigger: section,
+        pin: true,
+        start: "top top",
+        end: () => `+=${(count - 1) * window.innerHeight * SCROLL_PER_CASE}`,
+        invalidateOnRefresh: true,
+        refreshPriority: 1,
+      });
+      pinRef.current = pin;
+      return () => {
+        pinRef.current = null;
+        pin.kill();
+      };
+    },
+    { dependencies: [count], revertOnUpdate: true },
+  );
+
   useGSAP(
     () => {
       const section = sectionRef.current;
       const stage = stageRef.current;
       if (!section || !stage || count === 0) return;
 
-      let target = 0;
       let position = 0;
       let shown = 0;
-      const trigger = ScrollTrigger.create({
-        trigger: section,
-        pin: true,
-        start: "top top",
-        end: () => `+=${(count - 1) * window.innerHeight * SCROLL_PER_CASE}`,
-        invalidateOnRefresh: true,
-        // One case per stretch of scroll: the stack eases to the nearest.
-        onUpdate: (self) => {
-          target = Math.round(self.progress * (count - 1));
-        },
-      });
 
       const pointer = { x: 0, y: 0, clientX: 0, clientY: 0, inside: false };
       const onPointerMove = (event: PointerEvent) => {
@@ -170,6 +184,10 @@ export function HomeCases({ band }: HomeCasesProps) {
         : BOX_FROM_CENTER.phone;
 
       const tick = (time: number, deltaTime: number) => {
+        // One case per stretch of scroll: the stack eases to the nearest.
+        const target = Math.round(
+          (pinRef.current?.progress ?? 0) * (count - 1),
+        );
         const frames = deltaTime / (1000 / 60);
         const follow = reducedMotion ? 1 : 1 - Math.pow(1 - FOLLOW, frames);
         position += (target - position) * follow;
@@ -256,7 +274,6 @@ export function HomeCases({ band }: HomeCasesProps) {
       return () => {
         observer.disconnect();
         gsap.ticker.remove(tick);
-        trigger.kill();
         stage.removeEventListener("pointermove", onPointerMove);
         stage.removeEventListener("pointerleave", onPointerLeave);
       };
