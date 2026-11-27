@@ -1,4 +1,4 @@
-import { STUDIO_INFO } from "@/constants/studio";
+import { WHATSAPP_HREF } from "@/constants/studio";
 import { asset } from "@/utils/asset";
 
 /** Each link carries the thumbnail the menu opens beside it. */
@@ -33,8 +33,8 @@ export const FOOTER_LINKS_PT = [
   { label: "Estúdio", href: "/studio" },
 ] as const;
 
-/** Header "contato" (Figma HOTBAR, desktop only): an e-mail to the studio. */
+/** "contato" (header on desktop, menu on phones): the studio's WhatsApp. */
 export const CONTACT_LINK = {
   label: "contato",
-  href: `mailto:${STUDIO_INFO.email}`,
+  href: WHATSAPP_HREF,
 } as const;
