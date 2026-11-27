@@ -2,6 +2,8 @@
 
 import { useRef } from "react";
 import { useSwordScene } from "@/features/hero-sword/hooks/use-sword-scene";
+import { useDeviceTilt } from "@/hooks/use-device-tilt";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 /**
  * Fixed, see-through layer over the hero stack, under the header. It spans
@@ -10,7 +12,10 @@ import { useSwordScene } from "@/features/hero-sword/hooks/use-sword-scene";
  */
 export function SwordCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
-  useSwordScene(containerRef);
+  // Phones: the sword follows the tilt of the phone instead of a cursor.
+  const touch = !useMediaQuery("(pointer: fine)");
+  const tilt = useDeviceTilt(touch);
+  useSwordScene(containerRef, tilt);
 
   return (
     <div
