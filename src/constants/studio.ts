@@ -12,10 +12,10 @@ export const STUDIO_INFO = {
   email: "thegrawdesign@gmail.com",
   phone: ["+(55)", "9-98", "42", "98", "59"],
   /**
-   * The same number in full for WhatsApp: country, São Paulo area code (11)
-   * and number. The footer shows it as the Figma does, without the area code.
+   * The studio's WhatsApp in full (country, area code 16, number), given by
+   * the client; the footer keeps the Figma number above.
    */
-  whatsapp: "5511998429859",
+  whatsapp: "5516993138263",
 } as const;
 
 /** Every "contato" and "Solicite sua proposta" opens the studio's WhatsApp. */
