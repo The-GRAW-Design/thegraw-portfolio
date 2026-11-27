@@ -45,6 +45,11 @@ export function ArrowLink({
   return (
     <a
       href={href}
+      // Out of the site (WhatsApp): a new tab, the site stays open.
+      {...(/^https?:/.test(href) && {
+        target: "_blank",
+        rel: "noopener noreferrer",
+      })}
       onClick={onClick}
       className={cn(
         "group inline-flex items-center gap-8 text-caption uppercase",

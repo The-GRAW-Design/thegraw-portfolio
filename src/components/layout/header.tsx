@@ -176,6 +176,8 @@ export function Header() {
         >
           <a
             href={CONTACT_LINK.href}
+            target="_blank"
+            rel="noopener noreferrer"
             data-header-item
             className="group pointer-events-auto hidden h-45 w-129 items-center justify-center text-nav transition-[scale] duration-300 ease-power3 active:scale-95 lg:flex lg:justify-self-start"
           >

@@ -1,8 +1,8 @@
-import { STUDIO_INFO } from "@/constants/studio";
+import { WHATSAPP_HREF } from "@/constants/studio";
 import type { ServiceId } from "@/types/project";
 
-/** Where the "Solicite sua proposta" buttons lead: an e-mail to the studio. */
-export const PROPOSAL_HREF = `mailto:${STUDIO_INFO.email}`;
+/** Where the "Solicite sua proposta" buttons lead: the studio's WhatsApp. */
+export const PROPOSAL_HREF = WHATSAPP_HREF;
 
 export type ServiceOffer = {
   id: ServiceId;

@@ -232,6 +232,8 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
             <li className="lg:hidden">
               <a
                 href={CONTACT_LINK.href}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="group relative flex items-center"
                 onClick={onClose}
               >
