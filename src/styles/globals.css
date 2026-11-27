@@ -130,6 +130,10 @@
   --text-proposal-sm--letter-spacing: -0.04em;
   --text-band: max(1.25rem, calc(var(--fluid) * 20));
   --text-band--line-height: normal;
+  /* "Ver todos os projetos" on hover (Figma 3472:659). */
+  --text-band-xl: calc(var(--fluid) * 133.99);
+  --text-band-xl--line-height: normal;
+  --text-band-xl--letter-spacing: -0.06em;
   --text-counter-sm: 1.6773rem;
   --text-counter-sm--line-height: 1.2;
   --text-counter-sm--letter-spacing: -0.07em;
