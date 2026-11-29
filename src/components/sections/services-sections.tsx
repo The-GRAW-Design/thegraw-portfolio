@@ -60,7 +60,7 @@ export function ServicesSections() {
             copy={copy}
           />
           <ServicesProjectsSection copy={copy} onViewport={linkStrip} />
-          <ServicesMethodSection copy={copy} />
+          <ServicesMethodSection active={active} copy={copy} />
         </>
       )}
     </ScrollLoop>

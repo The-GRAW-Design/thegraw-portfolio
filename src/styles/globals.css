@@ -242,7 +242,7 @@
   /*
    * Site 2.0 services ("Services", "Mobile - Services"): "Design de Produto"
    * and the "Como fazemos?" rows (the other services use `text-title`), and
-   * the texts beside them.
+   * their texts (24px in the 2.0 states 35027/35073/35074; 12px on phones).
    */
   --text-service: calc(var(--fluid) * 128.336);
   --text-service--line-height: 1.2;
@@ -253,7 +253,7 @@
   --text-title-sm: calc(var(--mobile) * 44.939);
   --text-title-sm--line-height: 1.2;
   --text-title-sm--letter-spacing: -0.07em;
-  --text-service-copy: max(0.75rem, calc(var(--fluid) * 16));
+  --text-service-copy: max(1rem, calc(var(--fluid) * 24));
   --text-service-copy--line-height: 1;
   --text-service-copy-sm: 0.75rem;
   --text-service-copy-sm--line-height: 1;
