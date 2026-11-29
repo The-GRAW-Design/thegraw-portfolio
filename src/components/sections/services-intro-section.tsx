@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { SplitReveal } from "@/components/ui/split-reveal";
-import { SERVICE_OFFER, SERVICES_PAGE } from "@/constants/services";
+import {
+  SERVICE_OFFER,
+  SERVICE_TEXT_SWAP,
+  SERVICES_PAGE,
+} from "@/constants/services";
 import type { ServiceId } from "@/types/project";
 import { cn } from "@/utils/cn";
 
@@ -13,28 +16,25 @@ type ServicesIntroSectionProps = {
   copy?: boolean;
 };
 
+/** Both faces of a service roll together, like the two sides of a drum. */
+const ROLL =
+  "col-start-1 row-start-1 transition-[translate] duration-700 ease-expo motion-reduce:transition-none";
+
 /**
  * Figma "Services" 2.0 states (Frame 35027, 35073, 35074): the three
  * services in a fixed order, the selected one in Pirata One, and its text
- * under the list, 65 below it, at the left of the list's 950 box. Picking
- * another one turns it to Pirata One in its place (its words rise again) and
- * fades its text in. Desktop: the list ends where the header "Menu" ends (as
- * asked on 2026-11-19); phones follow the mobile frame, at the left.
+ * under the list, 65 below it, at the left of the list's 950 box. Each line
+ * holds both faces: picking a service rolls its line up into Pirata One while
+ * the one picked before rolls back down; the third line stays still. Its text
+ * comes in once the old one has gone. Desktop: the list ends where the
+ * header "Menu" ends (as asked on 2026-11-19); phones follow the mobile
+ * frame, at the left.
  */
 export function ServicesIntroSection({
   active,
   onSelect,
   copy = false,
 }: ServicesIntroSectionProps) {
-  // After the first pick, a changed line rises at once (no load delay).
-  const [picked, setPicked] = useState(false);
-
-  const select = (service: ServiceId) => {
-    if (service === active) return;
-    setPicked(true);
-    onSelect(service);
-  };
-
   return (
     <section
       data-header-theme="light"
@@ -52,39 +52,56 @@ export function ServicesIntroSection({
         >
           {SERVICE_OFFER.map((service, index) => {
             const pressed = service.id === active;
+            // Each word rises from under its line on load, one after the
+            // other; picking a service never replays it.
+            const reveal = {
+              as: "span",
+              split: "lines",
+              trigger: "load",
+              delay: 0.2 + index * 0.1,
+              className: "block whitespace-nowrap",
+            } as const;
             return (
               <li
                 key={service.id}
                 className="-mx-[0.2em] overflow-hidden px-[0.2em]"
               >
-                {/* Right-aligned on desktop; the padding takes back the
-                    tracking the browser adds after the last letter (Pirata
-                    One has none). */}
                 <button
                   type="button"
                   aria-pressed={pressed}
                   tabIndex={copy ? -1 : undefined}
                   className={cn(
-                    "block whitespace-nowrap transition-colors duration-300 ease-power3",
+                    "group grid justify-items-start whitespace-nowrap lg:justify-items-end",
                     service.size,
-                    pressed
-                      ? "font-gothic tracking-normal text-white uppercase"
-                      : "text-white/54 hover:text-white/80 lg:pr-[0.07em]",
                   )}
-                  onClick={() => select(service.id)}
+                  onClick={() => onSelect(service.id)}
                 >
-                  {/* Each word rises from under its line, one after the
-                      other, and again whenever it changes face. */}
-                  <SplitReveal
-                    key={`${service.id}-${pressed}`}
-                    as="span"
-                    split="lines"
-                    trigger="load"
-                    delay={picked ? 0 : 0.2 + index * 0.1}
-                    className="block whitespace-nowrap"
+                  {/* Plain face: solid white faded as a whole, so letters
+                      that touch (tight tracking) do not add up where they
+                      overlap. The padding takes back the tracking the
+                      browser adds after the last letter (desktop, right
+                      aligned). */}
+                  <span
+                    className={cn(
+                      ROLL,
+                      pressed ? "-translate-y-[120%]" : "translate-y-0",
+                    )}
                   >
-                    {service.title}
-                  </SplitReveal>
+                    <span className="block text-white opacity-54 transition-opacity duration-300 ease-power3 group-hover:opacity-80 lg:pr-[0.07em]">
+                      <SplitReveal {...reveal}>{service.title}</SplitReveal>
+                    </span>
+                  </span>
+                  {/* Selected face: Pirata One, from below. */}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      ROLL,
+                      "font-gothic tracking-normal text-white uppercase",
+                      pressed ? "translate-y-0" : "translate-y-[120%]",
+                    )}
+                  >
+                    <SplitReveal {...reveal}>{service.title}</SplitReveal>
+                  </span>
                 </button>
               </li>
             );
@@ -92,30 +109,31 @@ export function ServicesIntroSection({
         </ul>
 
         {/* Each service's text (Figma 24px in a 608 box; phones 12px at
-            y 293 in a 106 tall box), stacked so the tallest sets the room;
-            the selected one fades in. */}
-        <div className="pointer-events-none mt-22 grid min-h-106 lg:mt-65 lg:min-h-0">
-          {SERVICE_OFFER.map((service) => (
-            <div
-              key={service.id}
-              aria-hidden={service.id !== active}
-              className={cn(
-                "col-start-1 row-start-1 w-304 transition-opacity duration-800 ease-power3 lg:w-608",
-                service.id === active
-                  ? "pointer-events-auto opacity-100"
-                  : "opacity-0",
-              )}
-            >
-              <SplitReveal
-                split="lines"
-                trigger="load"
-                delay={0.45}
-                className="text-service-copy-sm lg:text-service-copy"
+            y 293 in a 106 tall box), stacked so the tallest sets the room. */}
+        <div className="mt-22 grid min-h-106 lg:mt-65 lg:min-h-0">
+          {SERVICE_OFFER.map((service) => {
+            const shown = service.id === active;
+            return (
+              <div
+                key={service.id}
+                aria-hidden={!shown}
+                className={cn(
+                  "col-start-1 row-start-1 w-304 lg:w-608",
+                  SERVICE_TEXT_SWAP.base,
+                  shown ? SERVICE_TEXT_SWAP.shown : SERVICE_TEXT_SWAP.hidden,
+                )}
               >
-                {service.description}
-              </SplitReveal>
-            </div>
-          ))}
+                <SplitReveal
+                  split="lines"
+                  trigger="load"
+                  delay={0.45}
+                  className="text-service-copy-sm lg:text-service-copy"
+                >
+                  {service.description}
+                </SplitReveal>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

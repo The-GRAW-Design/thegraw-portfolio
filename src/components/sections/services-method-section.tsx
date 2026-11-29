@@ -5,6 +5,7 @@ import { SplitReveal } from "@/components/ui/split-reveal";
 import {
   METHOD_STEPS,
   SERVICE_OFFER,
+  SERVICE_TEXT_SWAP,
   SERVICES_PAGE,
 } from "@/constants/services";
 import { EASE, gsap, useGSAP } from "@/lib/gsap";
@@ -24,9 +25,11 @@ const MOTION = "(prefers-reduced-motion: no-preference)";
  * Figma "Services" 2.0 states, under the projects: "Como fazemos?",
  * "Metodologia" and "Idealização" at the left (x 86), the selected service's
  * text at x 1190 (24px, centred on its title), a #3C3C3C rule between the
- * rows. Each service's texts are stacked, so a pick fades them without
- * moving the rows. The mobile frame has no such rows: phones stack each
- * title over its text with the list's sizes.
+ * rows. Each service's texts are stacked, so a pick swaps them without
+ * moving the rows (the old one leaves before the new one comes). The titles
+ * are solid white faded as a whole, so their touching letters don't add up.
+ * The mobile frame has no such rows: phones stack each title over its text
+ * with the list's sizes.
  */
 export function ServicesMethodSection({
   active,
@@ -79,7 +82,7 @@ export function ServicesMethodSection({
             <SplitReveal
               as="h2"
               split="lines"
-              className="text-service-sm text-white/54 lg:text-service"
+              className="text-service-sm text-white opacity-54 lg:text-service"
             >
               {step.title}
             </SplitReveal>
@@ -89,8 +92,11 @@ export function ServicesMethodSection({
                   key={service.id}
                   aria-hidden={service.id !== active}
                   className={cn(
-                    "col-start-1 row-start-1 transition-opacity duration-800 ease-power3 lg:self-center",
-                    service.id === active ? "opacity-100" : "opacity-0",
+                    "col-start-1 row-start-1 lg:self-center",
+                    SERVICE_TEXT_SWAP.base,
+                    service.id === active
+                      ? SERVICE_TEXT_SWAP.shown
+                      : SERVICE_TEXT_SWAP.hidden,
                   )}
                 >
                   <SplitReveal
