@@ -28,6 +28,7 @@ import { useDeviceTilt } from "@/hooks/use-device-tilt";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { getLenis } from "@/lib/smooth-scroll-provider";
 import type { Project, ProjectCollage } from "@/types/project";
 import { cn } from "@/utils/cn";
 
@@ -41,8 +42,14 @@ const CASES = HOME_PAGE.cases
 const SCROLL_PER_CASE = 0.85;
 /** Share of the eased distance covered per 60fps frame. */
 const FOLLOW = 0.16;
-/** Distance between stacked cases, in stage heights. */
+/** Distance between stacked cases, in stage heights (desktop). */
 const STACK_GAP = 0.92;
+/** Phones: distance between cases side by side, in stage widths. */
+const SIDE_GAP = 1;
+/** Phones: shortest sideways swipe (px) that steps to another case. */
+const SWIPE_MIN = 40;
+/** Seconds the page takes to scroll to the case a swipe asks for. */
+const SWIPE_DURATION = 0.9;
 /** How much a case shrinks while it is away from the center. */
 const AWAY_SCALE = 0.06;
 /**
@@ -63,7 +70,9 @@ const pad = (value: number) => String(value).padStart(2, "0");
  * depth, and the hovered one pops; none of them backs away from the cursor
  * (as they do on the cases page). On phones they follow the tilt (left tilts
  * move them left). Phones use the portrait collage and keep the "Ver todos"
- * band at the bottom of the same screen.
+ * band at the bottom of the same screen, and their cases come in sideways:
+ * the scroll slides them across, and a sideways swipe steps to the next or
+ * previous one (it scrolls the page to that case).
  */
 type HomeCasesProps = {
   /** Phones: the "Ver todos" band, kept at the bottom of the pinned screen. */
@@ -191,7 +200,10 @@ export function HomeCases({ band }: HomeCasesProps) {
         const unit =
           (boxRefs.current[0]?.offsetWidth ?? collageSize.width) /
           collageSize.width;
-        const height = stage.clientHeight;
+        // Desktop stacks the cases top to bottom; phones side by side.
+        const step = desktop
+          ? { x: 0, y: STACK_GAP * stage.clientHeight }
+          : { x: SIDE_GAP * stage.clientWidth, y: 0 };
 
         // The whole case leans with the cursor (or the tilt), like the
         // cases page; the pieces add their own travel on top.
@@ -200,10 +212,8 @@ export function HomeCases({ band }: HomeCasesProps) {
           const offset = index - position;
           const distance = Math.abs(offset);
           const near = Math.max(0, 1 - distance);
-          const x = strength.main * unit * smooth.x * near;
-          const y =
-            offset * STACK_GAP * height +
-            strength.main * unit * smooth.y * near;
+          const x = offset * step.x + strength.main * unit * smooth.x * near;
+          const y = offset * step.y + strength.main * unit * smooth.y * near;
           const scale = 1 - AWAY_SCALE * Math.min(distance, 1);
           slide.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
           slide.style.visibility = distance > 1.25 ? "hidden" : "visible";
@@ -239,6 +249,36 @@ export function HomeCases({ band }: HomeCasesProps) {
         }
       };
 
+      // Phones: a sideways swipe scrolls the page to the next (or previous)
+      // case's stretch of the pin; a vertical one scrolls as usual.
+      let swipe: { x: number; y: number } | null = null;
+      const onTouchStart = (event: TouchEvent) => {
+        const touch = event.touches[0];
+        swipe =
+          event.touches.length === 1 && touch
+            ? { x: touch.clientX, y: touch.clientY }
+            : null;
+      };
+      const onTouchEnd = (event: TouchEvent) => {
+        const from = swipe;
+        swipe = null;
+        const touch = event.changedTouches[0];
+        const pin = pinRef.current;
+        if (desktop || !from || !touch || !pin || count < 2) return;
+        const dx = touch.clientX - from.x;
+        const dy = touch.clientY - from.y;
+        if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * 1.2)
+          return;
+        const now = Math.round(pin.progress * (count - 1));
+        const next = gsap.utils.clamp(0, count - 1, now + (dx < 0 ? 1 : -1));
+        if (next === now) return;
+        const goal = pin.start + ((pin.end - pin.start) * next) / (count - 1);
+        const lenis = getLenis();
+        if (lenis && !reducedMotion)
+          lenis.scrollTo(goal, { duration: SWIPE_DURATION });
+        else window.scrollTo({ top: goal });
+      };
+
       // Runs only while the section is on screen.
       const observer = new IntersectionObserver(([entry]) => {
         gsap.ticker.remove(tick);
@@ -247,11 +287,15 @@ export function HomeCases({ band }: HomeCasesProps) {
       observer.observe(section);
       stage.addEventListener("pointermove", onPointerMove);
       stage.addEventListener("pointerleave", onPointerLeave);
+      stage.addEventListener("touchstart", onTouchStart, { passive: true });
+      stage.addEventListener("touchend", onTouchEnd, { passive: true });
       return () => {
         observer.disconnect();
         gsap.ticker.remove(tick);
         stage.removeEventListener("pointermove", onPointerMove);
         stage.removeEventListener("pointerleave", onPointerLeave);
+        stage.removeEventListener("touchstart", onTouchStart);
+        stage.removeEventListener("touchend", onTouchEnd);
       };
     },
     { dependencies: [count, desktop, reducedMotion], revertOnUpdate: true },
