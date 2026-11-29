@@ -3,9 +3,12 @@ import { TransitionLink } from "@/features/page-transition";
 import { HOME_PAGE } from "@/constants/pages";
 import { cn } from "@/utils/cn";
 
-/** Both labels roll over the same drum, in the hover time. */
+/**
+ * Both labels roll over the same drum. Slower than a plain hover (the user
+ * asked on 2026-11-29), on an even ease so the growing and shrinking reads.
+ */
 const ROLL =
-  "transition-[transform,translate,scale,rotate,opacity] duration-400 ease-expo motion-reduce:transition-none";
+  "transition-[transform,translate,scale,rotate,opacity] duration-800 ease-power3 motion-reduce:transition-none";
 
 /**
  * Figma "Frame 35025": a band over a heavily blurred photo (167px; 132px on
@@ -28,7 +31,7 @@ export function ViewAllCasesSection({ className }: { className?: string }) {
           alt=""
           width={640}
           height={360}
-          className="absolute -top-629 -left-262 h-1345 w-2390 max-w-none blur-band transition-transform duration-700 ease-power3 group-hover:scale-110"
+          className="absolute -top-629 -left-262 h-1345 w-2390 max-w-none blur-band transition-transform duration-1000 ease-power3 group-hover:scale-110"
         />
         <span
           className={cn(
