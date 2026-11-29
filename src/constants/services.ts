@@ -68,6 +68,17 @@ export const SERVICE_OFFER: readonly ServiceOffer[] = [
   },
 ];
 
+/**
+ * How a service's texts change when another service is picked: the old one
+ * blurs out first and only then the new one comes into focus, so the two
+ * never show half-faded over each other.
+ */
+export const SERVICE_TEXT_SWAP = {
+  base: "transition-[opacity,filter] ease-power3 motion-reduce:transition-none",
+  shown: "opacity-100 blur-[0px] delay-300 duration-600",
+  hidden: "pointer-events-none opacity-0 blur-[6px] delay-0 duration-300",
+} as const;
+
 export type MethodStep = {
   title: string;
   /**
