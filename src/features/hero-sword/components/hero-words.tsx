@@ -6,7 +6,10 @@ import {
   HERO_WORD_DELAYS,
   heroWaitsForScroll,
 } from "@/features/hero-sword/utils/intro";
-import { useHeroDrift } from "@/features/hero-sword/hooks/use-hero-drift";
+import {
+  HERO_WORDS_DRIFT,
+  useHeroDrift,
+} from "@/features/hero-sword/hooks/use-hero-drift";
 import { HERO_REVEAL_SCROLL } from "@/features/hero-sword/utils/reveal";
 
 type HeroWordsProps = {
@@ -17,17 +20,17 @@ type HeroWordsProps = {
 };
 
 /**
- * The home headline and, on phones, its two lines (Figma "Desktop - 2" /
- * "Mobile - home"). On desktop the title spans the screen above the sword;
- * the two lines go over the sword in a layer of their own (`HeroLines`).
- * When the site opens
- * on the home, on desktop, they wait for the first scroll (the hero shows its
+ * The home headline and its lines (Figma "Desktop - 2" / "Mobile - home").
+ * On desktop the title spans the screen above the sword and the first line
+ * sits under the sword, at y 659; the second goes over the sword in a layer
+ * of its own (`HeroLines`), so it shows here on phones only. When the site
+ * opens on the home, on desktop, they wait for the first scroll (the hero shows its
  * background alone until then); otherwise (back from another page, or on
  * phones) they rise on load as the knight forms.
  */
 export function HeroWords({ title, lines, coveredBy }: HeroWordsProps) {
   const wordsRef = useRef<HTMLDivElement>(null);
-  useHeroDrift(wordsRef, coveredBy);
+  useHeroDrift(wordsRef, coveredBy, HERO_WORDS_DRIFT);
   // Decided once per visit of the home; the markup is the same either way.
   const [onScroll] = useState(heroWaitsForScroll);
   const delays = HERO_WORD_DELAYS[onScroll ? "scroll" : "load"];
@@ -55,7 +58,7 @@ export function HeroWords({ title, lines, coveredBy }: HeroWordsProps) {
         split="lines"
         {...reveal}
         delay={delays[1]}
-        className="w-192 font-flex text-strap uppercase lg:hidden"
+        className="w-192 font-flex text-strap uppercase lg:absolute lg:top-659 lg:left-279.5 lg:w-auto lg:font-medium lg:whitespace-nowrap"
       >
         {lines[0]}
       </SplitReveal>

@@ -6,28 +6,35 @@ import {
   HERO_WORD_DELAYS,
   heroWaitsForScroll,
 } from "@/features/hero-sword/utils/intro";
-import { useHeroDrift } from "@/features/hero-sword/hooks/use-hero-drift";
+import {
+  HERO_COVER_LAG,
+  HERO_WORDS_DRIFT,
+  useHeroDrift,
+} from "@/features/hero-sword/hooks/use-hero-drift";
 import { HERO_REVEAL_SCROLL } from "@/features/hero-sword/utils/reveal";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 type HeroLinesProps = {
-  lines: readonly [string, string];
+  /** The second line, "há 5 anos ajudamos marcas a crescer". */
+  line: string;
   /** The section that rises over the hero: the lines hide under it. */
   coveredBy: string;
 };
 
 /**
- * Desktop: the hero's two lines side by side (Figma "Frame 35075", at y 659),
- * over the sword, as Figma "Group 34966" stacks them. The 3D sword is a
- * fixed layer over the whole hero stack (it flies on to "Projetos"), so the
- * lines get a fixed layer of their own just above it, cut off where the cover
- * has risen over the hero. They come in with the headline (`HeroWords`).
+ * Desktop: the hero's second line (Figma "Frame 35075", at x 1060.5, y 659)
+ * over the sword; the first one stays under it, in the hero (asked on
+ * 2026-11-29). The 3D sword is a fixed layer over the whole hero stack (it
+ * flies on to "Projetos"), so this line gets a fixed layer of its own just
+ * above it, cut off where the cover has risen over the hero. It comes in
+ * with the headline and moves with the hero's words (`HeroWords`).
  */
-export function HeroLines({ lines, coveredBy }: HeroLinesProps) {
+export function HeroLines({ line, coveredBy }: HeroLinesProps) {
   const layerRef = useRef<HTMLDivElement>(null);
-  // They drift up with the headline as the cover rises (inside the clip).
+  // It climbs with the hero and its words as the cover rises (inside the
+  // clip): the hero's sink plus the words' own drift.
   const driftRef = useRef<HTMLDivElement>(null);
-  useHeroDrift(driftRef, coveredBy);
+  useHeroDrift(driftRef, coveredBy, HERO_COVER_LAG + HERO_WORDS_DRIFT);
   // Decided once per visit of the home; the markup is the same either way.
   const [onScroll] = useState(heroWaitsForScroll);
   const delays = HERO_WORD_DELAYS[onScroll ? "scroll" : "load"];
@@ -72,18 +79,10 @@ export function HeroLines({ lines, coveredBy }: HeroLinesProps) {
         <SplitReveal
           split="lines"
           {...reveal}
-          delay={delays[1]}
-          className="absolute top-659 left-279.5"
-        >
-          {lines[0]}
-        </SplitReveal>
-        <SplitReveal
-          split="lines"
-          {...reveal}
           delay={delays[2]}
           className="absolute top-659 left-1060.5"
         >
-          {lines[1]}
+          {line}
         </SplitReveal>
       </div>
     </div>
