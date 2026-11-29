@@ -18,16 +18,15 @@ type ProximityTextProps = {
 const STAGGER = 0.03;
 /** Hover reach, in font sizes from the cursor. */
 const REACH = 1.4;
-/** How far the closest letter lifts (share of its height) and grows. */
-const LIFT = 14;
-const GROW = 0.06;
+/** Blur of the closest letter, in font sizes. */
+const BLUR = 0.07;
 /** Share of the eased distance covered per 60fps frame. */
 const FOLLOW = 0.16;
 
 /**
  * Large text whose letters rise into place out of a blur, one after the
- * other, and then answer the cursor: the letters near it lift, grow a little
- * and turn red, easing back as it moves away.
+ * other, and then answer the cursor: the letters near it go out of focus,
+ * the closest the most, and sharpen again as it moves away.
  */
 export function ProximityText({
   as: Tag = "p",
@@ -114,8 +113,8 @@ export function ProximityText({
       let running = false;
 
       const tick = (_time: number, deltaTime: number) => {
-        const reach =
-          parseFloat(getComputedStyle(root).fontSize) * REACH || 100;
+        const size = parseFloat(getComputedStyle(root).fontSize) || 70;
+        const reach = size * REACH;
         const ease = 1 - Math.pow(1 - FOLLOW, deltaTime / (1000 / 60));
         // Read every box first (the letter wrappers, which the hover does
         // not move), then write: one layout per frame.
@@ -138,14 +137,8 @@ export function ProximityText({
           if (Math.abs(goal - amounts[index]) > 0.001) moving = true;
           else amounts[index] = goal;
           const amount = amounts[index];
-          glyph.style.transform =
-            amount > 0
-              ? `translateY(${(-LIFT * amount).toFixed(2)}%) scale(${(1 + GROW * amount).toFixed(4)})`
-              : "";
-          glyph.style.color =
-            amount > 0.01
-              ? `color-mix(in srgb, var(--color-red-graw) ${(amount * 100).toFixed(1)}%, currentColor)`
-              : "";
+          glyph.style.filter =
+            amount > 0.01 ? `blur(${(BLUR * size * amount).toFixed(2)}px)` : "";
         });
         if (!moving && !pointer.inside) {
           gsap.ticker.remove(tick);
@@ -194,10 +187,7 @@ export function ProximityText({
           <span data-word className="inline-block whitespace-nowrap">
             {Array.from(word).map((letter, letterIndex) => (
               <span key={letterIndex} data-letter className="inline-block">
-                <span
-                  data-glyph
-                  className="inline-block origin-[50%_100%] will-change-transform"
-                >
+                <span data-glyph className="inline-block">
                   {letter}
                 </span>
               </span>

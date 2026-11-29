@@ -104,6 +104,10 @@
   --text-headline--line-height: 1.2;
   --text-headline-sm: calc(var(--mobile) * 69.703);
   --text-headline-sm--line-height: 1.2;
+  /* Home hero title across the screen (Figma "Group 34966"). */
+  --text-headline-wide: calc(var(--fluid) * 195.49);
+  --text-headline-wide--line-height: 1.2;
+  --text-headline-wide--letter-spacing: -0.03em;
   --text-strap: max(1rem, calc(var(--fluid) * 28));
   --text-strap--line-height: 1.2;
   --text-projects: calc(var(--fluid) * 181.501);
@@ -126,6 +130,10 @@
   --text-proposal-sm--letter-spacing: -0.04em;
   --text-band: max(1.25rem, calc(var(--fluid) * 20));
   --text-band--line-height: normal;
+  /* "Ver todos os projetos" on hover (Figma 3472:659). */
+  --text-band-xl: calc(var(--fluid) * 133.99);
+  --text-band-xl--line-height: normal;
+  --text-band-xl--letter-spacing: -0.06em;
   --text-counter-sm: 1.6773rem;
   --text-counter-sm--line-height: 1.2;
   --text-counter-sm--letter-spacing: -0.07em;
@@ -144,6 +152,18 @@
   --text-menu-word--letter-spacing: -0.02em;
   --text-menu-close: max(2.347rem, calc(var(--fluid) * 37.552));
   --text-menu-close--line-height: 1.2;
+  /*
+   * Phone menu (Figma "Mobile - Menu"): in the panel's own px, which shrink
+   * with it on screens shorter than the Figma frame (see `SiteMenu`).
+   */
+  --text-menu-word-sm: calc(var(--spacing) * 71);
+  --text-menu-word-sm--line-height: 0.93;
+  --text-menu-word-sm--letter-spacing: -0.02em;
+  --text-menu-close-sm: calc(var(--spacing) * 29.62);
+  --text-menu-close-sm--line-height: 1.2;
+  --text-menu-cta: calc(var(--spacing) * 23.2);
+  --text-menu-cta--line-height: 0.93;
+  --text-menu-cta--letter-spacing: -0.04em;
   --text-small-sm: 1.1594rem;
   --text-small-sm--line-height: 1.04;
 
@@ -222,7 +242,7 @@
   /*
    * Site 2.0 services ("Services", "Mobile - Services"): "Design de Produto"
    * and the "Como fazemos?" rows (the other services use `text-title`), and
-   * the texts beside them.
+   * their texts (24px in the 2.0 states 35027/35073/35074; 12px on phones).
    */
   --text-service: calc(var(--fluid) * 128.336);
   --text-service--line-height: 1.2;
@@ -233,7 +253,7 @@
   --text-title-sm: calc(var(--mobile) * 44.939);
   --text-title-sm--line-height: 1.2;
   --text-title-sm--letter-spacing: -0.07em;
-  --text-service-copy: max(0.75rem, calc(var(--fluid) * 16));
+  --text-service-copy: max(1rem, calc(var(--fluid) * 24));
   --text-service-copy--line-height: 1;
   --text-service-copy-sm: 0.75rem;
   --text-service-copy-sm--line-height: 1;

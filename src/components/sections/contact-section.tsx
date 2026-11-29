@@ -1,5 +1,4 @@
 import { ArrowLink } from "@/components/ui/arrow-link";
-import { Magnet } from "@/components/ui/react-bits/magnet";
 import { Reveal } from "@/components/ui/reveal";
 import { SplitReveal } from "@/components/ui/split-reveal";
 import { CONTACT_DITHER } from "@/constants/dither";
@@ -51,30 +50,28 @@ export function ContactSection({
           >
             {copy}
           </p>
+          {/* The button stays put; on hover the red box turns black. */}
           <div data-reveal>
-            {/* The button pulls toward the cursor (React Bits Magnet). */}
-            <Magnet padding={70} magnetStrength={4} maxOffset={14}>
+            <ArrowLink
+              href={PROPOSAL_HREF}
+              tone="graw"
+              iconClassName="size-27.25 lg:size-20"
+              className={cn(
+                "h-40 w-312 justify-center gap-4 bg-red-graw px-31 font-flex text-proposal-sm font-medium transition-colors duration-300 ease-power3 hover:bg-black-graw focus-visible:bg-black-graw motion-reduce:transition-none lg:h-30 lg:w-auto lg:gap-8 lg:px-25 lg:text-caption",
+                ctaStyle === "link" && "lg:hidden",
+              )}
+            >
+              {cta}
+            </ArrowLink>
+            {ctaStyle === "link" && (
               <ArrowLink
                 href={PROPOSAL_HREF}
-                tone="graw"
-                iconClassName="size-27.25 lg:size-20"
-                className={cn(
-                  "h-40 w-312 justify-center gap-4 bg-red-graw px-31 font-flex text-proposal-sm font-medium lg:h-30 lg:w-auto lg:gap-8 lg:px-25 lg:text-caption",
-                  ctaStyle === "link" && "lg:hidden",
-                )}
+                tone="red"
+                className="font-flex max-lg:hidden"
               >
                 {cta}
               </ArrowLink>
-              {ctaStyle === "link" && (
-                <ArrowLink
-                  href={PROPOSAL_HREF}
-                  tone="red"
-                  className="font-flex max-lg:hidden"
-                >
-                  {cta}
-                </ArrowLink>
-              )}
-            </Magnet>
+            )}
           </div>
         </Reveal>
       </div>

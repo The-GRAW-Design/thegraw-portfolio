@@ -10,7 +10,7 @@ export const HOME_PAGE = {
   },
   projects: {
     title: "Projetos",
-    body: "Um olhar sobre como estratégia, design e desenvolvimento dão forma a cada projeto.",
+    body: "Um olhar de como forjamos nossos projetos. Criamos visualmente o contexto que torna realidade, o intangível",
   },
   casesLabel: "Cases",
   /** Home "Cases" collages, in order (Figma 01 is Grupo Penguin). */
@@ -62,7 +62,7 @@ export const TEAM_MEMBERS = [
     bio: "À frente da direção criativa do estúdio, conduz conceitos, define linguagens visuais e transforma ideias em projetos com identidade. Responsável por conectar criatividade, estratégia e design em cada entrega.",
     photo: teamPhoto("andre-goncalves"),
     photoClassName: "object-center",
-    cardClassName: "lg:left-1231 lg:w-489",
+    cardClassName: "lg:left-1210 lg:w-594",
     roleClassName: "text-role-director-sm lg:text-role-director",
   },
   {

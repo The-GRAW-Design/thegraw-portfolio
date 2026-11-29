@@ -37,8 +37,10 @@ export function loopLenis(lenis: Lenis) {
   const { infinite, syncTouch } = lenis.options;
   lenis.options.infinite = true;
   lenis.options.syncTouch = true;
+  // On top of the speed cap (see `capScrollSpeed`).
+  const capped = lenis.scrollTo;
   const scrollTo: Lenis["scrollTo"] = (target, options) =>
-    Lenis.prototype.scrollTo.call(
+    capped.call(
       lenis,
       typeof target === "number" && options?.programmatic === false
         ? Math.max(0, target)
@@ -48,10 +50,55 @@ export function loopLenis(lenis: Lenis) {
   lenis.scrollTo = scrollTo;
   lenis.resize();
   return () => {
-    Reflect.deleteProperty(lenis, "scrollTo");
+    lenis.scrollTo = capped;
     lenis.options.infinite = infinite;
     lenis.options.syncTouch = syncTouch;
     lenis.resize();
+  };
+}
+
+/** Share of the distance left that the scroll covers per 60fps frame. */
+const LERP = 0.08;
+/** Wheel and trackpad distance per notch, a little shorter. */
+const WHEEL_MULTIPLIER = 0.85;
+/**
+ * How far the user's scroll may run ahead of the page, in screen heights:
+ * it caps the scroll speed (about 2.4 screens a second on the wheel), so a
+ * hard spin or flick can't race the page past its pinned and animated
+ * parts. A swipe glides further than a wheel notch.
+ */
+const MAX_LEAD = { wheel: 0.5, touch: 1 } as const;
+
+/**
+ * Keeps each wheel, trackpad or swipe target within `MAX_LEAD` of where the
+ * page is. Only the user's scrolls: anchors and code scroll as asked.
+ * Returns the undo.
+ */
+function capScrollSpeed(lenis: Lenis) {
+  // Seen before Lenis (capture): what the next target comes from.
+  let input: keyof typeof MAX_LEAD = "wheel";
+  const onWheel = () => {
+    input = "wheel";
+  };
+  const onTouch = () => {
+    input = "touch";
+  };
+  const listen = { capture: true, passive: true } as const;
+  window.addEventListener("wheel", onWheel, listen);
+  window.addEventListener("touchstart", onTouch, listen);
+
+  const scrollTo: Lenis["scrollTo"] = (target, options) => {
+    if (typeof target === "number" && options?.programmatic === false) {
+      const lead = window.innerHeight * MAX_LEAD[input];
+      const from = lenis.animatedScroll;
+      target = Math.min(from + lead, Math.max(from - lead, target));
+    }
+    return Lenis.prototype.scrollTo.call(lenis, target, options);
+  };
+  lenis.scrollTo = scrollTo;
+  return () => {
+    window.removeEventListener("wheel", onWheel, listen);
+    window.removeEventListener("touchstart", onTouch, listen);
   };
 }
 
@@ -66,11 +113,17 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   useEffect(() => {
     if (reducedMotion) return;
 
+    // Touch goes through Lenis as well: the scroll and everything drawn
+    // from it (the home sword, pins, parallax) move in the same frame,
+    // instead of the native scroll running ahead of them on phones.
     const lenis = new Lenis({
       autoRaf: false,
-      lerp: 0.1,
+      lerp: LERP,
+      wheelMultiplier: WHEEL_MULTIPLIER,
+      syncTouch: true,
       anchors: true,
     });
+    const uncap = capScrollSpeed(lenis);
     const onTick = (time: number) => lenis.raf(time * 1000);
 
     lenis.on("scroll", ScrollTrigger.update);
@@ -80,6 +133,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
 
     return () => {
       gsap.ticker.remove(onTick);
+      uncap();
       lenis.destroy();
       setLenisInstance(null);
     };

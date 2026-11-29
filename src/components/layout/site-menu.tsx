@@ -4,8 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type KeyboardEvent, type RefObject } from "react";
+import { ArrowLink } from "@/components/ui/arrow-link";
 import { ShuffleText } from "@/components/ui/shuffle-text";
-import { NAV_LINKS } from "@/constants/navigation";
+import { CONTACT_LINK, NAV_LINKS } from "@/constants/navigation";
+import { HOME_PAGE } from "@/constants/pages";
+import { PROPOSAL_HREF } from "@/constants/services";
 import { useMenuKnockout } from "@/hooks/use-menu-knockout";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { DURATION, EASE, gsap, useGSAP } from "@/lib/gsap";
@@ -21,6 +24,17 @@ type SiteMenuProps = {
 const FOCUSABLE = "a[href], button:not([disabled])";
 /** Words rise in red and settle into the link gray (hover still wins). */
 const LINK_TINT = "--menu-link-tint";
+/**
+ * The clip around a word, sized like it so its em are the word's, leaves room
+ * for accents above and descenders below the 0.93 line ("j" of Projetos, "ç"
+ * of Serviços); the word inside it rises in.
+ */
+const WORD_CLIP =
+  "-my-[0.15em] -mr-[0.06em] block shrink-0 overflow-hidden py-[0.15em] pr-[0.06em] pl-8 font-flex text-menu-word max-lg:text-menu-word-sm lg:-ml-[0.06em] lg:pr-8 lg:pl-[0.06em]";
+const WORD =
+  "block text-[color:var(--menu-link-tint,var(--color-menu-link))] transition-colors duration-300 ease-power3 will-change-transform group-data-knockout:text-transparent max-lg:lowercase";
+/** Shown and focusable: the phone-only items are hidden on desktop. */
+const isShown = (element: HTMLElement) => element.getClientRects().length > 0;
 
 // The panel wipes down with a slanted edge while its links straighten up
 // from a tilted zoom, and the blur veils the page behind it.
@@ -141,7 +155,7 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
 
     const focusable = Array.from(
       rootRef.current.querySelectorAll<HTMLElement>(FOCUSABLE),
-    );
+    ).filter(isShown);
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     if (event.shiftKey && document.activeElement === first) {
@@ -171,17 +185,21 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
       />
       <div
         data-menu-panel
-        className="absolute top-24 right-17 left-14 h-576 overflow-hidden bg-menu [clip-path:polygon(0%_0%,100%_0%,100%_0%,0%_0%)] lg:inset-x-auto lg:top-31 lg:right-55 lg:h-629 lg:w-1339"
+        className="absolute top-24 right-17 left-14 h-805 overflow-hidden bg-menu [clip-path:polygon(0%_0%,100%_0%,100%_0%,0%_0%)] max-lg:[--spacing:min(1px,calc((100svh_-_47px)/805))] lg:inset-x-auto lg:top-31 lg:right-55 lg:h-629 lg:w-1420"
       >
         <nav
           data-menu-content
           aria-label="Principal"
           className="absolute inset-0"
         >
-          {/* Phones: one right-aligned column under "Voltar". Desktop: two
-              columns, the right one starting early enough for its words to
-              be pushed by the thumbnail like the left one, inside the panel. */}
-          <ul className="absolute top-132.5 right-53 flex w-256 flex-col items-end gap-41 lg:top-146 lg:right-auto lg:left-101 lg:grid lg:w-auto lg:grid-flow-col lg:grid-cols-[calc(var(--spacing)*568)_auto] lg:grid-rows-2 lg:gap-x-0 lg:gap-y-54">
+          {/* Phones (Figma "Mobile - Menu", 362×805): one right-aligned column
+              under "Voltar", "contato" last, and the red proposal box at the
+              bottom; on screens shorter than the Figma frame the panel's px
+              shrink with it (`--spacing`), so it all fits. Desktop: two
+              columns; the panel is a little wider than the Figma one (1339),
+              so a word pushed by its thumbnail never reaches the next column
+              (Projetos into Serviços) and Serviços stays inside the panel. */}
+          <ul className="absolute top-103.25 right-11 flex w-340 flex-col items-end gap-33 lg:top-146 lg:right-auto lg:left-101 lg:grid lg:w-auto lg:grid-flow-col lg:grid-cols-[calc(var(--spacing)*650)_auto] lg:grid-rows-2 lg:gap-x-0 lg:gap-y-54">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
@@ -203,27 +221,45 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
                       className="object-cover"
                     />
                   </span>
-                  {/* The clip, sized like the word so its em are the word's, leaves
-                      room for accents above and descenders below the 0.93
-                      line ("j" of Projetos, "ç" of Serviços). */}
-                  <span className="-my-[0.15em] -mr-[0.06em] block overflow-hidden py-[0.15em] pr-[0.06em] pl-8 font-flex text-menu-word lg:-ml-[0.06em] lg:pr-8 lg:pl-[0.06em]">
-                    <span
-                      data-menu-link
-                      className="block text-[color:var(--menu-link-tint,var(--color-menu-link))] transition-colors duration-300 ease-power3 will-change-transform group-data-knockout:text-transparent max-lg:lowercase"
-                    >
+                  <span className={WORD_CLIP}>
+                    <span data-menu-link className={WORD}>
                       {link.label}
                     </span>
                   </span>
                 </Link>
               </li>
             ))}
+            <li className="lg:hidden">
+              <a
+                href={CONTACT_LINK.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative flex items-center"
+                onClick={onClose}
+              >
+                <span className={WORD_CLIP}>
+                  <span data-menu-link className={WORD}>
+                    {CONTACT_LINK.label}
+                  </span>
+                </span>
+              </a>
+            </li>
           </ul>
+          <ArrowLink
+            href={PROPOSAL_HREF}
+            tone="graw"
+            iconClassName="size-31"
+            className="absolute right-11 bottom-11.75 left-11 h-182 gap-8 bg-red-graw pl-25 font-flex text-menu-cta font-medium lg:hidden"
+            onClick={onClose}
+          >
+            {HOME_PAGE.contact.cta}
+          </ArrowLink>
         </nav>
         <button
           ref={closeRef}
           type="button"
           aria-label="Fechar menu"
-          className="group absolute top-10.25 right-53 pt-5 pb-4 pl-19 font-flex text-menu-close text-red-graw lg:top-14.25 lg:right-11 lg:px-19"
+          className="group absolute top-10 right-11 pt-5 pb-4 pl-19 font-flex text-menu-close text-red-graw max-lg:text-menu-close-sm lg:top-14.25 lg:px-19"
           onClick={onClose}
         >
           <ShuffleText>Voltar</ShuffleText>

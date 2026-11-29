@@ -28,6 +28,7 @@ import { useDeviceTilt } from "@/hooks/use-device-tilt";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { getLenis } from "@/lib/smooth-scroll-provider";
 import type { Project, ProjectCollage } from "@/types/project";
 import { cn } from "@/utils/cn";
 
@@ -41,8 +42,14 @@ const CASES = HOME_PAGE.cases
 const SCROLL_PER_CASE = 0.85;
 /** Share of the eased distance covered per 60fps frame. */
 const FOLLOW = 0.16;
-/** Distance between stacked cases, in stage heights. */
+/** Distance between stacked cases, in stage heights (desktop). */
 const STACK_GAP = 0.92;
+/** Phones: distance between cases side by side, in stage widths. */
+const SIDE_GAP = 1;
+/** Phones: shortest sideways swipe (px) that steps to another case. */
+const SWIPE_MIN = 40;
+/** Seconds the page takes to scroll to the case a swipe asks for. */
+const SWIPE_DURATION = 0.9;
 /** How much a case shrinks while it is away from the center. */
 const AWAY_SCALE = 0.06;
 /**
@@ -53,22 +60,19 @@ const PARALLAX = {
   desktop: { main: MAIN_PARALLAX, pieces: PIECE_PARALLAX },
   phone: { main: 12, pieces: 48 },
 } as const;
-/** Where the collage box sits from the stage center, in design px (its CSS). */
-const BOX_FROM_CENTER = {
-  desktop: { x: 668, y: 327.5 },
-  phone: { x: 176.5, y: 157 },
-} as const;
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
 /**
  * Figma home "Cases" (1920×1080; phones "iPhone 16 - 2"): the collages of
  * the cases page, one at a time, stepped through by the scroll while the
- * section stays pinned. The collage moves like the cases page's: the pieces
- * float and follow the cursor, the hovered one pops and pushes the others
- * away, and they make room for the cursor over the main image; on phones
- * they follow the tilt (left tilts move them left). Phones use the portrait collage
- * and keep the "Ver todos" band at the bottom of the same screen.
+ * section stays pinned. The pieces float and follow the cursor, each at its
+ * depth, and the hovered one pops; none of them backs away from the cursor
+ * (as they do on the cases page). On phones they follow the tilt (left tilts
+ * move them left). Phones use the portrait collage and keep the "Ver todos"
+ * band at the bottom of the same screen, and their cases come in sideways:
+ * the scroll slides them across, and a sideways swipe steps to the next or
+ * previous one (it scrolls the page to that case).
  */
 type HomeCasesProps = {
   /** Phones: the "Ver todos" band, kept at the bottom of the pinned screen. */
@@ -94,7 +98,7 @@ export function HomeCases({ band }: HomeCasesProps) {
   const collageSize = desktop ? COLLAGE_SIZE : COLLAGE_SIZE_MOBILE;
   const current = CASES[active];
 
-  const { repelRef, onPieceEnter, onPieceLeave } = usePieceVisibility({
+  const { onPieceEnter, onPieceLeave } = usePieceVisibility({
     innerRefs,
     activeIndex: active,
     caseKey: String(active),
@@ -126,50 +130,61 @@ export function HomeCases({ band }: HomeCasesProps) {
     });
   };
 
+  // The pin, made once: remade later (when the media queries settle after
+  // hydration), its spacer would push down the triggers further down the
+  // page (the contact reveals, the footer coming out from under it) after
+  // they had measured, and they would play off screen. Measured first.
+  const pinRef = useRef<ScrollTrigger | null>(null);
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      if (!section || count === 0) return;
+      const pin = ScrollTrigger.create({
+        trigger: section,
+        pin: true,
+        start: "top top",
+        end: () => `+=${(count - 1) * window.innerHeight * SCROLL_PER_CASE}`,
+        invalidateOnRefresh: true,
+        refreshPriority: 1,
+      });
+      pinRef.current = pin;
+      return () => {
+        pinRef.current = null;
+        pin.kill();
+      };
+    },
+    { dependencies: [count], revertOnUpdate: true },
+  );
+
   useGSAP(
     () => {
       const section = sectionRef.current;
       const stage = stageRef.current;
       if (!section || !stage || count === 0) return;
 
-      let target = 0;
       let position = 0;
       let shown = 0;
-      const trigger = ScrollTrigger.create({
-        trigger: section,
-        pin: true,
-        start: "top top",
-        end: () => `+=${(count - 1) * window.innerHeight * SCROLL_PER_CASE}`,
-        invalidateOnRefresh: true,
-        // One case per stretch of scroll: the stack eases to the nearest.
-        onUpdate: (self) => {
-          target = Math.round(self.progress * (count - 1));
-        },
-      });
 
-      const pointer = { x: 0, y: 0, clientX: 0, clientY: 0, inside: false };
+      const pointer = { x: 0, y: 0 };
       const onPointerMove = (event: PointerEvent) => {
         if (event.pointerType !== "mouse") return;
         const bounds = stage.getBoundingClientRect();
         pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
         pointer.y = ((event.clientY - bounds.top) / bounds.height) * 2 - 1;
-        pointer.clientX = event.clientX;
-        pointer.clientY = event.clientY;
-        pointer.inside = true;
       };
       const onPointerLeave = () => {
         pointer.x = 0;
         pointer.y = 0;
-        pointer.inside = false;
       };
       const smooth = { x: 0, y: 0 };
       const movePieces = createPieceMotion(collage);
       const strength = desktop ? PARALLAX.desktop : PARALLAX.phone;
-      const fromCenter = desktop
-        ? BOX_FROM_CENTER.desktop
-        : BOX_FROM_CENTER.phone;
 
       const tick = (time: number, deltaTime: number) => {
+        // One case per stretch of scroll: the stack eases to the nearest.
+        const target = Math.round(
+          (pinRef.current?.progress ?? 0) * (count - 1),
+        );
         const frames = deltaTime / (1000 / 60);
         const follow = reducedMotion ? 1 : 1 - Math.pow(1 - FOLLOW, frames);
         position += (target - position) * follow;
@@ -185,7 +200,10 @@ export function HomeCases({ band }: HomeCasesProps) {
         const unit =
           (boxRefs.current[0]?.offsetWidth ?? collageSize.width) /
           collageSize.width;
-        const height = stage.clientHeight;
+        // Desktop stacks the cases top to bottom; phones side by side.
+        const step = desktop
+          ? { x: 0, y: STACK_GAP * stage.clientHeight }
+          : { x: SIDE_GAP * stage.clientWidth, y: 0 };
 
         // The whole case leans with the cursor (or the tilt), like the
         // cases page; the pieces add their own travel on top.
@@ -194,40 +212,26 @@ export function HomeCases({ band }: HomeCasesProps) {
           const offset = index - position;
           const distance = Math.abs(offset);
           const near = Math.max(0, 1 - distance);
-          const x = strength.main * unit * smooth.x * near;
-          const y =
-            offset * STACK_GAP * height +
-            strength.main * unit * smooth.y * near;
+          const x = offset * step.x + strength.main * unit * smooth.x * near;
+          const y = offset * step.y + strength.main * unit * smooth.y * near;
           const scale = 1 - AWAY_SCALE * Math.min(distance, 1);
           slide.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
           slide.style.visibility = distance > 1.25 ? "hidden" : "visible";
         });
 
-        // The cursor in collage design px (the case on stage sits at the
-        // stage center, like the CSS of its box).
-        let cursor: { x: number; y: number } | null = null;
-        if (still && desktop && pointer.inside) {
-          const bounds = stage.getBoundingClientRect();
-          cursor = {
-            x:
-              (pointer.clientX - bounds.left - bounds.width / 2) / unit +
-              fromCenter.x,
-            y:
-              (pointer.clientY - bounds.top - bounds.height / 2) / unit +
-              fromCenter.y,
-          };
-        }
         const offsets = movePieces({
           frames,
           time,
           still,
           // The cursor as it is (cases page); the tilt already eased.
           input: desktop ? pointer : smooth,
-          cursor,
+          // Nothing backs away from the cursor: no room made around it, no
+          // push from the hovered piece.
+          cursor: null,
           unit,
           amplitude: unit,
           parallax: strength.pieces,
-          repel: repelRef.current,
+          repel: null,
         });
         offsets.forEach(({ x, y }, index) => {
           const transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
@@ -245,6 +249,36 @@ export function HomeCases({ band }: HomeCasesProps) {
         }
       };
 
+      // Phones: a sideways swipe scrolls the page to the next (or previous)
+      // case's stretch of the pin; a vertical one scrolls as usual.
+      let swipe: { x: number; y: number } | null = null;
+      const onTouchStart = (event: TouchEvent) => {
+        const touch = event.touches[0];
+        swipe =
+          event.touches.length === 1 && touch
+            ? { x: touch.clientX, y: touch.clientY }
+            : null;
+      };
+      const onTouchEnd = (event: TouchEvent) => {
+        const from = swipe;
+        swipe = null;
+        const touch = event.changedTouches[0];
+        const pin = pinRef.current;
+        if (desktop || !from || !touch || !pin || count < 2) return;
+        const dx = touch.clientX - from.x;
+        const dy = touch.clientY - from.y;
+        if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * 1.2)
+          return;
+        const now = Math.round(pin.progress * (count - 1));
+        const next = gsap.utils.clamp(0, count - 1, now + (dx < 0 ? 1 : -1));
+        if (next === now) return;
+        const goal = pin.start + ((pin.end - pin.start) * next) / (count - 1);
+        const lenis = getLenis();
+        if (lenis && !reducedMotion)
+          lenis.scrollTo(goal, { duration: SWIPE_DURATION });
+        else window.scrollTo({ top: goal });
+      };
+
       // Runs only while the section is on screen.
       const observer = new IntersectionObserver(([entry]) => {
         gsap.ticker.remove(tick);
@@ -253,12 +287,15 @@ export function HomeCases({ band }: HomeCasesProps) {
       observer.observe(section);
       stage.addEventListener("pointermove", onPointerMove);
       stage.addEventListener("pointerleave", onPointerLeave);
+      stage.addEventListener("touchstart", onTouchStart, { passive: true });
+      stage.addEventListener("touchend", onTouchEnd, { passive: true });
       return () => {
         observer.disconnect();
         gsap.ticker.remove(tick);
-        trigger.kill();
         stage.removeEventListener("pointermove", onPointerMove);
         stage.removeEventListener("pointerleave", onPointerLeave);
+        stage.removeEventListener("touchstart", onTouchStart);
+        stage.removeEventListener("touchend", onTouchEnd);
       };
     },
     { dependencies: [count, desktop, reducedMotion], revertOnUpdate: true },

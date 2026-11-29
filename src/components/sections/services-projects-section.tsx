@@ -64,10 +64,11 @@ function drift(images: HTMLElement[], offset: number) {
 
 /**
  * Figma "Projetos" (2.0): the "Project view" slides, 1711.6×966.3, the first
- * one at x 89 and the next peeking at the right edge; on phones a full-width
- * strip. Edge to edge (the user's call), its Figma side fades at the edges of
- * the screen: the dark gap at the left only shows before the strip moves.
- * With a mouse the
+ * one at x 89 and the next peeking at the right edge; on phones (Figma
+ * "Mobile - Services") 349×385.4 from x 14, the next one peeking 30px at the
+ * right so it shows the strip goes on. Edge to edge (the user's call), its
+ * Figma side fades at the edges of the screen (desktop): the dark gap at the
+ * left only shows before the strip moves. With a mouse the
  * strip pins in the middle of the screen and the vertical scroll moves the
  * slides until the last one meets the right edge; on touch screens they are
  * swiped, and without motion it is a plain horizontal scroller.
@@ -203,7 +204,7 @@ export function ServicesProjectsSection({
       {/* Desktop: the page's black shows in the gap before the first slide. */}
       <section
         aria-label={SERVICES_PAGE.projectsLabel}
-        className="@container relative aspect-[393/432.3] overflow-hidden bg-black-graw lg:aspect-auto lg:h-966.25 lg:bg-transparent"
+        className="@container relative overflow-hidden bg-black-graw lg:h-966.25 lg:bg-transparent"
       >
         {/* Lenis contains the overscroll of `data-lenis-prevent-horizontal` on
             both axes; the vertical one is let through so a vertical swipe
@@ -211,14 +212,19 @@ export function ServicesProjectsSection({
         <div
           ref={viewportRef}
           data-lenis-prevent-horizontal
-          className="absolute inset-0 snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-y-auto!"
+          className="relative snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-y-auto! lg:absolute lg:inset-0"
         >
-          {/* The first slide snaps with its gap; the others edge to edge. */}
-          <ul ref={trackRef} className="flex h-full w-max lg:pl-89">
+          {/* Phones: every slide snaps 14 from the left, and the room after
+              the last lets it get there too. Desktop: the first slide snaps
+              with its gap; the others edge to edge. */}
+          <ul
+            ref={trackRef}
+            className="flex w-max pr-30 pl-14 lg:h-full lg:pr-0 lg:pl-89"
+          >
             {SLIDES.map((project, index) => (
               <li
                 key={project.slug}
-                className="relative h-full w-[100cqw] shrink-0 snap-start overflow-hidden lg:w-1711.5 lg:first:scroll-ml-89"
+                className="relative aspect-[349/385.37] w-[calc(100cqw-var(--spacing)*44)] shrink-0 snap-start scroll-ml-14 overflow-hidden lg:aspect-auto lg:h-full lg:w-1711.5 lg:scroll-ml-0 lg:first:scroll-ml-89"
               >
                 <TransitionLink
                   href={getProjectHref(project)}

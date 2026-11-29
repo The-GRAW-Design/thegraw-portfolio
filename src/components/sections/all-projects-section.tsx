@@ -1,7 +1,7 @@
 import { TransitionLink } from "@/features/page-transition";
 import { ComingSoon } from "@/components/ui/coming-soon";
 import { ParallaxImage } from "@/components/ui/parallax-image";
-import { GlareHover } from "@/components/ui/react-bits/glare-hover";
+import { TiltedCard } from "@/components/ui/react-bits/tilted-card";
 import { Reveal } from "@/components/ui/reveal";
 import { ALL_PROJECTS_ORDER, CASES_PAGE } from "@/constants/cases";
 import { findProject, getProjectHref } from "@/constants/projects";
@@ -10,7 +10,13 @@ const GRID = ALL_PROJECTS_ORDER.map((slug) => findProject(slug)).filter(
   (project) => project !== undefined,
 );
 
-/** Figma "all projects": two columns of 884.5×983 covers on BLACK GRAW. */
+/**
+ * Figma "all projects": two columns of 884.5×983 covers on BLACK GRAW. On
+ * hover each cover tilts toward the cursor and lifts, with the project's name
+ * riding along with the cursor (React Bits TiltedCard, chosen by the user on
+ * 2026-11-29). Its perspective and tilt are set for these large covers: the
+ * React Bits demo card is 300px wide (800px perspective, 12°).
+ */
 export function AllProjectsSection() {
   return (
     <section
@@ -25,34 +31,29 @@ export function AllProjectsSection() {
             <Reveal wipe="up" delay={index % 2 ? 0.12 : 0}>
               <TransitionLink
                 href={getProjectHref(project)}
-                className="group relative block aspect-[884.5/983] overflow-hidden bg-coal"
+                className="relative block aspect-[884.5/983]"
               >
-                {project.cover ? (
-                  <ParallaxImage
-                    src={project.cover}
-                    alt=""
-                    sizes="(min-width: 1024px) 47vw, 100vw"
-                    priority={index < 2}
-                    amount={4}
-                    settle="scroll"
-                    imageClassName="transition-transform duration-700 ease-power3 group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
-                  />
-                ) : (
-                  <ComingSoon
-                    sizes="(min-width: 1024px) 47vw, 100vw"
-                    className="transition-transform duration-700 ease-power3 group-hover:scale-[1.02] group-focus-visible:scale-[1.02]"
-                  />
-                )}
-                {/* A light streak sweeps the cover on hover (React Bits GlareHover). */}
-                <GlareHover
-                  borderRadius="0"
-                  glareOpacity={0.25}
-                  glareAngle={-35}
-                  glareSize={35}
-                  rimGlint={false}
-                  transitionDuration={1000}
-                  className="absolute inset-0 border-0"
-                />
+                <TiltedCard
+                  caption={project.name}
+                  perspective={2400}
+                  rotateAmplitude={10}
+                  className="absolute inset-0"
+                >
+                  <div className="absolute inset-0 bg-coal">
+                    {project.cover ? (
+                      <ParallaxImage
+                        src={project.cover}
+                        alt=""
+                        sizes="(min-width: 1024px) 47vw, 100vw"
+                        priority={index < 2}
+                        amount={4}
+                        settle="scroll"
+                      />
+                    ) : (
+                      <ComingSoon sizes="(min-width: 1024px) 47vw, 100vw" />
+                    )}
+                  </div>
+                </TiltedCard>
                 <span className="sr-only">{project.name}</span>
               </TransitionLink>
             </Reveal>
