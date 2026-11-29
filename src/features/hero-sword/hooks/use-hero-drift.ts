@@ -5,9 +5,10 @@ import { gsap, useGSAP } from "@/lib/gsap";
 
 /**
  * How far the hero's words rise while the cover slides over the hero, in
- * screen heights (asked on 2026-11-29: "subir um pouquinho também").
+ * screen heights (asked on 2026-11-29: "subir um pouquinho também", then
+ * "um pouco mais": 0.08 became 0.16).
  */
-const DRIFT = 0.08;
+const DRIFT = 0.16;
 
 /**
  * The hero holds still while "Projetos" (`coveredBy`) rises over it; its
