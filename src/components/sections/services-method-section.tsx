@@ -2,11 +2,18 @@
 
 import { Fragment, useRef } from "react";
 import { SplitReveal } from "@/components/ui/split-reveal";
-import { METHOD_STEPS, SERVICES_PAGE } from "@/constants/services";
+import {
+  METHOD_STEPS,
+  SERVICE_OFFER,
+  SERVICES_PAGE,
+} from "@/constants/services";
 import { EASE, gsap, useGSAP } from "@/lib/gsap";
+import type { ServiceId } from "@/types/project";
 import { cn } from "@/utils/cn";
 
 type ServicesMethodSectionProps = {
+  /** The selected service: the rows show its texts. */
+  active: ServiceId;
   /** The repeat of the page start at the end of the loop. */
   copy?: boolean;
 };
@@ -14,12 +21,15 @@ type ServicesMethodSectionProps = {
 const MOTION = "(prefers-reduced-motion: no-preference)";
 
 /**
- * Figma "Services" 2.0, under the projects: "Como fazemos?", "Metodologia"
- * and "Idealização" at the left (x 86), each text at x 1190, a #3C3C3C rule
- * between the rows. The mobile frame has no such rows: phones stack each
+ * Figma "Services" 2.0 states, under the projects: "Como fazemos?",
+ * "Metodologia" and "Idealização" at the left (x 86), the selected service's
+ * text at x 1190 (24px, centred on its title), a #3C3C3C rule between the
+ * rows. Each service's texts are stacked, so a pick fades them without
+ * moving the rows. The mobile frame has no such rows: phones stack each
  * title over its text with the list's sizes.
  */
 export function ServicesMethodSection({
+  active,
   copy = false,
 }: ServicesMethodSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -54,18 +64,18 @@ export function ServicesMethodSection({
       aria-label={SERVICES_PAGE.methodLabel}
       className="px-14 pt-36 pb-36 lg:px-0 lg:pt-84.75 lg:pb-73"
     >
-      {METHOD_STEPS.map((step, index) => (
+      {METHOD_STEPS.map((step, stepIndex) => (
         <Fragment key={step.title}>
-          {index > 0 && (
+          {stepIndex > 0 && (
             <hr
               data-rule
               className={cn(
-                "my-22 h-px border-0 bg-iron lg:mr-119 lg:mb-52 lg:ml-99 lg:h-2",
+                "my-22 h-px border-0 bg-iron lg:mr-119 lg:ml-99 lg:h-2",
                 step.ruleClassName,
               )}
             />
           )}
-          <div className="lg:grid lg:grid-cols-[calc(var(--spacing)*1104)_calc(var(--spacing)*608)] lg:pl-86">
+          <div className="lg:grid lg:grid-cols-[calc(var(--spacing)*1104)_calc(var(--spacing)*608)] lg:items-center lg:pl-86">
             <SplitReveal
               as="h2"
               split="lines"
@@ -73,12 +83,25 @@ export function ServicesMethodSection({
             >
               {step.title}
             </SplitReveal>
-            <SplitReveal
-              split="lines"
-              className="mt-10 w-304 text-service-copy-sm lg:mt-26 lg:w-auto lg:text-service-copy"
-            >
-              {step.text}
-            </SplitReveal>
+            <div className="mt-10 grid w-304 lg:mt-0 lg:w-auto">
+              {SERVICE_OFFER.map((service) => (
+                <div
+                  key={service.id}
+                  aria-hidden={service.id !== active}
+                  className={cn(
+                    "col-start-1 row-start-1 transition-opacity duration-800 ease-power3 lg:self-center",
+                    service.id === active ? "opacity-100" : "opacity-0",
+                  )}
+                >
+                  <SplitReveal
+                    split="lines"
+                    className="text-service-copy-sm lg:text-service-copy"
+                  >
+                    {service.method[stepIndex]}
+                  </SplitReveal>
+                </div>
+              ))}
+            </div>
           </div>
         </Fragment>
       ))}
