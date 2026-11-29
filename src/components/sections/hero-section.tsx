@@ -1,6 +1,11 @@
 import { HERO_VIDEO_DITHER } from "@/constants/dither";
 import { HOME_PAGE } from "@/constants/pages";
-import { HeroWords, SwordBackdrop, SwordSlot } from "@/features/hero-sword";
+import {
+  HeroLines,
+  HeroWords,
+  SwordBackdrop,
+  SwordSlot,
+} from "@/features/hero-sword";
 
 /** The section that slides over the hero (see `ProjectsIntroSection`). */
 const HERO_COVER = "[data-hero-cover]";
@@ -40,6 +45,8 @@ export function HeroSection() {
           className="absolute top-[9.5svh] left-[80.92%] aspect-[545/3040] h-[79.11svh] -translate-x-1/2 lg:top-416.5 lg:left-80.5 lg:aspect-auto lg:h-314 lg:w-1751.5 lg:translate-x-0"
         />
       </section>
+      {/* Desktop: the two lines over the sword, in a layer above it. */}
+      <HeroLines lines={lines} coveredBy={HERO_COVER} />
       {/* The hold: the hero stays alone on screen while its words and the
           sword come in, before "Projetos" rises over it (the header stays). */}
       <div
