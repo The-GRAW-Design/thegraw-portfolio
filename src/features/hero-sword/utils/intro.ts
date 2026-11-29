@@ -11,3 +11,12 @@ const DESKTOP = "(min-width: 64rem)";
 export function heroWaitsForScroll() {
   return isOpeningPage() && window.matchMedia(DESKTOP).matches;
 }
+
+/**
+ * Seconds before each hero unit moves (the title, then each line): on the
+ * first scroll, or on load.
+ */
+export const HERO_WORD_DELAYS = {
+  scroll: [0, 0.35, 0.45],
+  load: [0.5, 0.9, 1],
+} as const;

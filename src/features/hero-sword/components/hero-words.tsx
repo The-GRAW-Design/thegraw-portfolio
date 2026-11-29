@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { SplitReveal } from "@/components/ui/split-reveal";
-import { heroWaitsForScroll } from "@/features/hero-sword/utils/intro";
+import {
+  HERO_WORD_DELAYS,
+  heroWaitsForScroll,
+} from "@/features/hero-sword/utils/intro";
 import { HERO_REVEAL_SCROLL } from "@/features/hero-sword/utils/reveal";
 
 type HeroWordsProps = {
@@ -10,13 +13,11 @@ type HeroWordsProps = {
   lines: readonly [string, string];
 };
 
-/** Seconds before each unit moves: on the first scroll, or on load. */
-const DELAYS = { scroll: [0, 0.35, 0.45], load: [0.5, 0.9, 1] } as const;
-
 /**
- * The home headline and its two lines (Figma "Desktop - 2" / "Mobile -
- * home"). On desktop the title spans the screen above the sword and the two
- * lines sit side by side under it (Figma "Group 34966"). When the site opens
+ * The home headline and, on phones, its two lines (Figma "Desktop - 2" /
+ * "Mobile - home"). On desktop the title spans the screen above the sword;
+ * the two lines go over the sword in a layer of their own (`HeroLines`).
+ * When the site opens
  * on the home, on desktop, they wait for the first scroll (the hero shows its
  * background alone until then); otherwise (back from another page, or on
  * phones) they rise on load as the knight forms.
@@ -24,7 +25,7 @@ const DELAYS = { scroll: [0, 0.35, 0.45], load: [0.5, 0.9, 1] } as const;
 export function HeroWords({ title, lines }: HeroWordsProps) {
   // Decided once per visit of the home; the markup is the same either way.
   const [onScroll] = useState(heroWaitsForScroll);
-  const delays = DELAYS[onScroll ? "scroll" : "load"];
+  const delays = HERO_WORD_DELAYS[onScroll ? "scroll" : "load"];
   const reveal = onScroll
     ? { revealAt: HERO_REVEAL_SCROLL }
     : { trigger: "load" as const };
@@ -44,7 +45,7 @@ export function HeroWords({ title, lines }: HeroWordsProps) {
         split="lines"
         {...reveal}
         delay={delays[1]}
-        className="w-192 font-flex text-strap uppercase lg:absolute lg:top-659 lg:left-279.5 lg:w-auto lg:font-medium lg:whitespace-nowrap"
+        className="w-192 font-flex text-strap uppercase lg:hidden"
       >
         {lines[0]}
       </SplitReveal>
@@ -52,7 +53,7 @@ export function HeroWords({ title, lines }: HeroWordsProps) {
         split="lines"
         {...reveal}
         delay={delays[2]}
-        className="w-193 font-flex text-strap uppercase lg:absolute lg:top-659 lg:left-1060.5 lg:w-auto lg:font-medium lg:whitespace-nowrap"
+        className="w-193 font-flex text-strap uppercase lg:hidden"
       >
         {lines[1]}
       </SplitReveal>
