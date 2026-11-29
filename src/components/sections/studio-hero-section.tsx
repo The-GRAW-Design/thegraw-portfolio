@@ -15,9 +15,11 @@ import { cn } from "@/utils/cn";
 const MEMBER_COUNT = TEAM_MEMBERS.length;
 /** Parallax travel of the photos, in percent of their height. */
 const PHOTO_DRIFT = 3;
-/** Photo hover: how far it pans toward the cursor (px) and how much it zooms. */
+/**
+ * Photo hover: how far it pans toward the cursor (px), no zoom. It stays
+ * within the room the parallax scale leaves around the photo.
+ */
 const PAN = 18;
-const PAN_ZOOM = 1.05;
 /** Photo swap: the new photo wipes in over the old one, which drifts away. */
 const SWAP_DURATION = 1.1;
 const SWAP_ZOOM = 1.12;
@@ -49,7 +51,6 @@ export function StudioHeroSection() {
   const panTo = useRef<{
     x: (value: number) => void;
     y: (value: number) => void;
-    scale: (value: number) => void;
   } | null>(null);
   const reducedMotion = useReducedMotion();
 
@@ -58,16 +59,9 @@ export function StudioHeroSection() {
       const pan = photoRef.current?.querySelector("[data-pan]");
       if (!pan || reducedMotion) return;
       const options = { duration: 0.9, ease: EASE.out };
-      // `quickTo` takes one real property: "scale" is split into its axes.
-      const scaleX = gsap.quickTo(pan, "scaleX", options);
-      const scaleY = gsap.quickTo(pan, "scaleY", options);
       panTo.current = {
         x: gsap.quickTo(pan, "x", options),
         y: gsap.quickTo(pan, "y", options),
-        scale: (value) => {
-          scaleX(value);
-          scaleY(value);
-        },
       };
       return () => {
         panTo.current = null;
@@ -146,7 +140,7 @@ export function StudioHeroSection() {
     { scope: photoRef, dependencies: [index] },
   );
 
-  // The photo leans toward the cursor and zooms in a little.
+  // The photo leans toward the cursor.
   const onPhotoMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
     const pan = panTo.current;
     if (!pan || event.pointerType !== "mouse") return;
@@ -155,14 +149,12 @@ export function StudioHeroSection() {
     const y = (event.clientY - bounds.top) / bounds.height - 0.5;
     pan.x(x * PAN);
     pan.y(y * PAN);
-    pan.scale(PAN_ZOOM);
   }, []);
   const onPhotoLeave = useCallback(() => {
     const pan = panTo.current;
     if (!pan) return;
     pan.x(0);
     pan.y(0);
-    pan.scale(1);
   }, []);
 
   return (
@@ -227,7 +219,8 @@ export function StudioHeroSection() {
           member.cardClassName,
         )}
       >
-        {/* RED GRAW sweeps through the arrows on hover (`ArrowButton`). */}
+        {/* RED GRAW arrows on phones; on desktop it sweeps through them on
+            hover (`ArrowButton`). */}
         <div className="absolute top-451 right-14 left-15 flex justify-between lg:static lg:justify-start lg:gap-11">
           <ArrowButton
             direction="prev"
