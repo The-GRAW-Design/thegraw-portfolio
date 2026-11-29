@@ -1,16 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SplitReveal } from "@/components/ui/split-reveal";
 import {
   HERO_WORD_DELAYS,
   heroWaitsForScroll,
 } from "@/features/hero-sword/utils/intro";
+import { useHeroDrift } from "@/features/hero-sword/hooks/use-hero-drift";
 import { HERO_REVEAL_SCROLL } from "@/features/hero-sword/utils/reveal";
 
 type HeroWordsProps = {
   title: string;
   lines: readonly [string, string];
+  /** The section that rises over the hero: the words drift up with it. */
+  coveredBy: string;
 };
 
 /**
@@ -22,7 +25,9 @@ type HeroWordsProps = {
  * background alone until then); otherwise (back from another page, or on
  * phones) they rise on load as the knight forms.
  */
-export function HeroWords({ title, lines }: HeroWordsProps) {
+export function HeroWords({ title, lines, coveredBy }: HeroWordsProps) {
+  const wordsRef = useRef<HTMLDivElement>(null);
+  useHeroDrift(wordsRef, coveredBy);
   // Decided once per visit of the home; the markup is the same either way.
   const [onScroll] = useState(heroWaitsForScroll);
   const delays = HERO_WORD_DELAYS[onScroll ? "scroll" : "load"];
@@ -31,7 +36,12 @@ export function HeroWords({ title, lines }: HeroWordsProps) {
     : { trigger: "load" as const };
 
   return (
-    <div className="absolute top-[23.36svh] left-14 flex w-[calc(var(--mobile)*305)] flex-col gap-25 lg:contents">
+    // Desktop: a box over the whole hero, so the headline keeps its place and
+    // the words can drift as one.
+    <div
+      ref={wordsRef}
+      className="absolute top-[23.36svh] left-14 flex w-[calc(var(--mobile)*305)] flex-col gap-25 lg:inset-0 lg:block lg:w-auto"
+    >
       <SplitReveal
         as="h1"
         split="chars"
