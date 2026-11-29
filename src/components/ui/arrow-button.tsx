@@ -11,9 +11,10 @@ type ArrowButtonProps = Omit<
 
 /**
  * Figma arrow box (48px, 26.5px on phones): a chevron over ash at 20% and a
- * light blur. On hover or keyboard focus RED GRAW sweeps in from behind the
- * chevron and, on leaving, sweeps on out the way it points, while the
- * chevron nudges that way; it gives under a press.
+ * light blur; on phones the box is RED GRAW (asked on 2026-11-29). On hover
+ * or keyboard focus RED GRAW sweeps in from behind the chevron and, on
+ * leaving, sweeps on out the way it points, while the chevron nudges that
+ * way; it gives under a press.
  */
 export function ArrowButton({
   direction,
@@ -27,7 +28,7 @@ export function ArrowButton({
     <button
       type={type}
       className={cn(
-        "group relative block size-26.5 overflow-hidden bg-ash/20 text-white-graw backdrop-blur-[1.2px] transition-[scale] duration-300 ease-power3 active:scale-90 lg:size-48",
+        "group relative block size-26.5 overflow-hidden bg-red-graw text-white-graw backdrop-blur-[1.2px] transition-[scale] duration-300 ease-power3 active:scale-90 lg:size-48 lg:bg-ash/20",
         className,
       )}
       {...props}
