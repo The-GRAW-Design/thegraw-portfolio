@@ -6,6 +6,7 @@ import { loopedScroll } from "@/features/scroll-loop";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HeaderLogo } from "@/components/layout/header-logo";
+import { HeaderTones } from "@/components/layout/header-tones";
 import { SiteMenu } from "@/components/layout/site-menu";
 import { ShuffleText } from "@/components/ui/shuffle-text";
 import { CONTACT_LINK } from "@/constants/navigation";
@@ -13,6 +14,82 @@ import { DURATION, EASE, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { cn } from "@/utils/cn";
 
 const HIDE_AFTER = 120;
+/** Height, in px, over which the two header tones blend at a section edge. */
+const BLEND = 10;
+const SHOWN = "none";
+const HIDDEN = "linear-gradient(#0000,#0000)";
+
+/**
+ * The HOTBAR change from white to black (and back) along the section edge
+ * itself: each header item holds both tones (`HeaderTones`), and each tone is
+ * masked to the sections under the item that ask for it (`data-header-theme`:
+ * "light" = white, "dark" = black). Where an edge crosses an item, it is one
+ * tone above the edge and the other below, blended over `BLEND` px, so the
+ * header mixes from one to the other as the page moves under it. Returns the
+ * repaint, for every scroll and header move.
+ */
+function createToneBlend(header: HTMLElement) {
+  const tones = gsap.utils.toArray<HTMLElement>("[data-header-tone]", header);
+  const stacks = [...new Set(tones.map((tone) => tone.parentElement))].filter(
+    (stack): stack is HTMLElement => stack !== null,
+  );
+  const sections = gsap.utils.toArray<HTMLElement>("[data-header-theme]");
+  const painted = new Map<HTMLElement, string>();
+  const mask = (tone: HTMLElement, value: string) => {
+    if (painted.get(tone) === value) return;
+    painted.set(tone, value);
+    tone.style.maskImage = value;
+    tone.style.setProperty("-webkit-mask-image", value);
+  };
+
+  return () => {
+    const boxes = sections.map((section) => section.getBoundingClientRect());
+    // The section drawn on top at a height: the last one there in the page
+    // (the cover over the sticky hero, a band inside its section).
+    const themeAt = (y: number) => {
+      let theme = "light";
+      boxes.forEach((box, index) => {
+        if (box.height > 0 && y >= box.top && y < box.bottom)
+          theme = sections[index].dataset.headerTheme ?? theme;
+      });
+      return theme;
+    };
+
+    stacks.forEach((stack) => {
+      const box = stack.getBoundingClientRect();
+      const above = themeAt(box.top);
+      const below = themeAt(box.bottom - 1);
+      let edge = -1;
+      if (above !== below) {
+        const crossings = boxes
+          .flatMap((section) => [section.top, section.bottom])
+          .filter((y) => y > box.top && y < box.bottom)
+          .sort((a, b) => a - b);
+        const crossing =
+          crossings.find((y) => themeAt(y - 0.5) !== themeAt(y + 0.5)) ??
+          box.top + box.height / 2;
+        edge = crossing - box.top;
+      }
+      stack
+        .querySelectorAll<HTMLElement>(":scope > [data-header-tone]")
+        .forEach((tone) => {
+          const name = tone.dataset.headerTone;
+          if (edge < 0) {
+            mask(tone, name === above ? SHOWN : HIDDEN);
+            return;
+          }
+          const from = (edge - BLEND / 2).toFixed(1);
+          const to = (edge + BLEND / 2).toFixed(1);
+          mask(
+            tone,
+            name === above
+              ? `linear-gradient(#000 ${from}px,#0000 ${to}px)`
+              : `linear-gradient(#0000 ${from}px,#000 ${to}px)`,
+          );
+        });
+    });
+  };
+}
 
 export function Header() {
   const headerRef = useRef<HTMLElement>(null);
@@ -105,21 +182,10 @@ export function Header() {
       const header = headerRef.current;
       if (!header) return;
 
-      // Header color follows the section underneath it.
-      const sections = gsap.utils.toArray<HTMLElement>("[data-header-theme]");
-      const line = () => header.offsetTop + header.offsetHeight / 2;
-      header.dataset.theme = sections[0]?.dataset.headerTheme ?? "light";
-      sections.forEach((section) => {
-        ScrollTrigger.create({
-          trigger: section,
-          start: () => `top ${line()}px`,
-          end: () => `bottom ${line()}px`,
-          onToggle: (self) => {
-            if (self.isActive)
-              header.dataset.theme = section.dataset.headerTheme;
-          },
-        });
-      });
+      // Header tone follows the sections underneath it, edge by edge.
+      const paint = createToneBlend(header);
+      paint();
+      ScrollTrigger.addEventListener("refresh", paint);
 
       // Hide while scrolling down, show again on the way up. On a looping
       // page the scroll jumps back to the start: follow the unrolled one.
@@ -141,6 +207,7 @@ export function Header() {
         start: 0,
         end: "max",
         onUpdate: (self) => {
+          paint();
           const scroll = loopedScroll(self.scroll());
           const direction = Math.sign(scroll - last);
           last = scroll;
@@ -154,9 +221,11 @@ export function Header() {
             duration: DURATION.hover + 0.1,
             ease: EASE.out,
             overwrite: "auto",
+            onUpdate: paint,
           });
         },
       });
+      return () => ScrollTrigger.removeEventListener("refresh", paint);
     },
     { dependencies: [pathname], revertOnUpdate: true },
   );
@@ -166,10 +235,10 @@ export function Header() {
       <header
         ref={headerRef}
         inert={menuOpen}
-        className="group/header pointer-events-none fixed inset-x-0 top-0 z-40 pt-24 pl-14 text-white transition-colors duration-300 data-[theme=dark]:text-black lg:pt-30 lg:pr-37 lg:pl-36"
+        className="pointer-events-none fixed inset-x-0 top-0 z-40 pt-24 pl-14 lg:pt-30 lg:pr-37 lg:pl-36"
       >
         {/* Figma HOTBAR: "contato", the logo in the middle and "Menu"; phones
-            keep the logo and "Menu" only. */}
+            keep the logo and "Menu" only. Each item holds both variants. */}
         <div
           data-header-row
           className="invisible flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]"
@@ -181,7 +250,9 @@ export function Header() {
             data-header-item
             className="group pointer-events-auto hidden h-45 w-129 items-center justify-center text-nav transition-[scale] duration-300 ease-power3 active:scale-95 lg:flex lg:justify-self-start"
           >
-            <ShuffleText>{CONTACT_LINK.label}</ShuffleText>
+            <HeaderTones>
+              {() => <ShuffleText>{CONTACT_LINK.label}</ShuffleText>}
+            </HeaderTones>
           </a>
           <TransitionLink
             href="/"
@@ -189,7 +260,7 @@ export function Header() {
             aria-label="The Graw, página inicial"
             className="pointer-events-auto block"
           >
-            <HeaderLogo />
+            <HeaderTones>{(tone) => <HeaderLogo tone={tone} />}</HeaderTones>
           </TransitionLink>
           <button
             ref={menuButtonRef}
@@ -203,7 +274,7 @@ export function Header() {
             )}
             onClick={() => setMenuOpen(true)}
           >
-            <ShuffleText>Menu</ShuffleText>
+            <HeaderTones>{() => <ShuffleText>Menu</ShuffleText>}</HeaderTones>
           </button>
         </div>
       </header>
