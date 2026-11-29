@@ -7,9 +7,11 @@ import {
   heroWaitsForScroll,
 } from "@/features/hero-sword/utils/intro";
 import {
-  HERO_COVER_LAG,
+  HERO_COVER_SHADOW,
+  HERO_COVER_SHADOW_BAND,
   HERO_WORDS_DRIFT,
   useHeroDrift,
+  useHeroShade,
 } from "@/features/hero-sword/hooks/use-hero-drift";
 import { HERO_REVEAL_SCROLL } from "@/features/hero-sword/utils/reveal";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
@@ -31,10 +33,11 @@ type HeroLinesProps = {
  */
 export function HeroLines({ line, coveredBy }: HeroLinesProps) {
   const layerRef = useRef<HTMLDivElement>(null);
-  // It climbs with the hero and its words as the cover rises (inside the
-  // clip): the hero's sink plus the words' own drift.
+  // It climbs with the hero's words as the cover rises (inside the clip),
+  // and darkens with the hero (its shade does not reach this layer).
   const driftRef = useRef<HTMLDivElement>(null);
-  useHeroDrift(driftRef, coveredBy, HERO_COVER_LAG + HERO_WORDS_DRIFT);
+  useHeroDrift(driftRef, coveredBy, HERO_WORDS_DRIFT);
+  useHeroShade(driftRef, coveredBy, "filter");
   // Decided once per visit of the home; the markup is the same either way.
   const [onScroll] = useState(heroWaitsForScroll);
   const delays = HERO_WORD_DELAYS[onScroll ? "scroll" : "load"];
@@ -42,31 +45,42 @@ export function HeroLines({ line, coveredBy }: HeroLinesProps) {
     ? { revealAt: HERO_REVEAL_SCROLL }
     : { trigger: "load" as const };
 
-  // Only the part of the screen the hero still shows keeps the lines.
+  // Only the part of the screen the hero still shows keeps the line, and
+  // the shadow the cover casts just above its edge darkens it like the hero
+  // under it (that shadow sits below this layer): a mask fading it as much.
   useGSAP(() => {
     const layer = layerRef.current;
     const cover = document.querySelector<HTMLElement>(coveredBy);
     if (!layer || !cover) return;
-    const clip = () => {
+    const shadow = document.querySelector<HTMLElement>(HERO_COVER_SHADOW_BAND);
+    const paint = () => {
       const height = layer.offsetHeight;
-      const hidden = Math.min(
-        height,
-        height - cover.getBoundingClientRect().top,
-      );
+      const top = cover.getBoundingClientRect().top;
+      const hidden = Math.min(height, height - top);
       layer.style.clipPath = hidden > 0 ? `inset(0 0 ${hidden}px 0)` : "";
+      const band = shadow?.offsetHeight ?? 0;
+      const mask =
+        band > 0 && top - band < height && top > 0
+          ? `linear-gradient(#000 ${(top - band).toFixed(1)}px, rgb(0 0 0 / ${1 - HERO_COVER_SHADOW}) ${top.toFixed(1)}px)`
+          : "";
+      layer.style.maskImage = mask;
+      layer.style.setProperty("-webkit-mask-image", mask);
     };
     const trigger = ScrollTrigger.create({
       trigger: cover,
-      start: "top bottom",
+      // From the moment the shadow above the cover can reach the screen.
+      start: () => `top bottom+=${shadow?.offsetHeight ?? 0}`,
       end: "top top",
-      onUpdate: clip,
-      onToggle: clip,
-      onRefresh: clip,
+      onUpdate: paint,
+      onToggle: paint,
+      onRefresh: paint,
     });
-    clip();
+    paint();
     return () => {
       trigger.kill();
       layer.style.clipPath = "";
+      layer.style.maskImage = "";
+      layer.style.removeProperty("-webkit-mask-image");
     };
   });
 

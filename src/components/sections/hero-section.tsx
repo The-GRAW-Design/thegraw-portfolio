@@ -9,10 +9,7 @@ import {
   SwordBackdrop,
   SwordSlot,
 } from "@/features/hero-sword";
-import {
-  HERO_COVER_LAG,
-  useHeroDrift,
-} from "@/features/hero-sword/hooks/use-hero-drift";
+import { useHeroShade } from "@/features/hero-sword/hooks/use-hero-drift";
 
 /** The section that slides over the hero (see `ProjectsIntroSection`). */
 const HERO_COVER = "[data-hero-cover]";
@@ -24,23 +21,21 @@ const HERO_COVER = "[data-hero-cover]";
  * in the blackletter headline, its two lines and the sword (`HeroSword`),
  * which stirs the dither as it lands; otherwise (back from another page, or
  * on phones) they come in on load. After a short hold, the white "Projetos"
- * and then the cases slide over it, and the hero sinks under "Projetos" like
- * the footer comes out from under the page, the other way round: it climbs
- * at half the scroll speed, its words a little faster (`useHeroDrift`). The
- * sword reads its slot live, so it sets off from where the hero has taken it.
+ * and then the cases slide over the still hero: "Projetos" casts a soft
+ * shadow on it as it comes, the hero sinks into the shade and its words
+ * climb a little (`useHeroShade`, `useHeroDrift`).
  * It fills the large viewport, so no gap opens under it when a phone's
  * browser bars hide; the words and the sword are placed on the small one
  * (always visible), at Figma's proportions (199 of 852 for the words).
  */
 export function HeroSection() {
   const { title, lines } = HOME_PAGE.hero;
-  const heroRef = useRef<HTMLElement>(null);
-  useHeroDrift(heroRef, HERO_COVER, HERO_COVER_LAG);
+  const shadeRef = useRef<HTMLDivElement>(null);
+  useHeroShade(shadeRef, HERO_COVER, "overlay");
 
   return (
     <>
       <section
-        ref={heroRef}
         data-header-theme="light"
         className="sticky top-0 h-lvh overflow-hidden bg-black-graw text-white-graw"
       >
@@ -57,6 +52,12 @@ export function HeroSection() {
           rest={{ base: "upright", lg: "flat" }}
           className="absolute top-[9.5svh] left-[80.92%] aspect-[545/3040] h-[79.11svh] -translate-x-1/2 lg:top-416.5 lg:left-80.5 lg:aspect-auto lg:h-314 lg:w-1751.5 lg:translate-x-0"
         />
+        {/* The shade the hero sinks into as "Projetos" covers it. */}
+        <div
+          ref={shadeRef}
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-black opacity-0"
+        />
       </section>
       {/* Desktop: "há 5 anos..." over the sword, in a layer above it (the
           first line stays under it, in the hero). */}
@@ -68,6 +69,13 @@ export function HeroSection() {
         data-header-theme="light"
         data-header-stay
         className="h-[70svh]"
+      />
+      {/* The shadow "Projetos" casts on the hero, just above its top edge:
+          it rides in with it, over the hero (under the sword). */}
+      <div
+        aria-hidden
+        data-hero-cover-shadow
+        className="pointer-events-none relative z-10 -mt-160 h-160 bg-linear-to-t from-black/55 to-transparent lg:-mt-260 lg:h-260"
       />
     </>
   );
