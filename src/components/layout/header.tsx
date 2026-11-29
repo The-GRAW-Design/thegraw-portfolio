@@ -230,6 +230,14 @@ export function Header() {
     { dependencies: [pathname], revertOnUpdate: true },
   );
 
+  // A new page opens with the header in view, even when the last one had
+  // hidden it on the way down (that slide runs in a scroll callback, which
+  // the context above does not undo).
+  useEffect(() => {
+    const header = headerRef.current;
+    if (header) gsap.set(header, { yPercent: 0, overwrite: "auto" });
+  }, [pathname]);
+
   return (
     <>
       <header
