@@ -16,8 +16,9 @@ const HERO_COVER = "[data-hero-cover]";
  * shows the background alone (the knight forms) and the first scroll brings
  * in the blackletter headline, its two lines and the sword (`HeroSword`),
  * which stirs the dither as it lands; otherwise (back from another page, or
- * on phones) they come in on load. After a short hold, the white "Projetos" and then the cases slide
- * over it.
+ * on phones) they come in on load. After a short hold, the white "Projetos"
+ * and then the cases slide over it, the words drifting up a little as
+ * "Projetos" rises (`useHeroDrift`).
  * It fills the large viewport, so no gap opens under it when a phone's
  * browser bars hide; the words and the sword are placed on the small one
  * (always visible), at Figma's proportions (199 of 852 for the words).
@@ -36,7 +37,7 @@ export function HeroSection() {
           animation="intro"
           coveredBy={HERO_COVER}
         />
-        <HeroWords title={title} lines={lines} />
+        <HeroWords title={title} lines={lines} coveredBy={HERO_COVER} />
         {/* Where the sword rests: across the headline on desktop, upright on
             the right on phones (Figma "sword 1"). */}
         <SwordSlot

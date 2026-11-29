@@ -6,6 +6,7 @@ import {
   HERO_WORD_DELAYS,
   heroWaitsForScroll,
 } from "@/features/hero-sword/utils/intro";
+import { useHeroDrift } from "@/features/hero-sword/hooks/use-hero-drift";
 import { HERO_REVEAL_SCROLL } from "@/features/hero-sword/utils/reveal";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
 
@@ -24,6 +25,9 @@ type HeroLinesProps = {
  */
 export function HeroLines({ lines, coveredBy }: HeroLinesProps) {
   const layerRef = useRef<HTMLDivElement>(null);
+  // They drift up with the headline as the cover rises (inside the clip).
+  const driftRef = useRef<HTMLDivElement>(null);
+  useHeroDrift(driftRef, coveredBy);
   // Decided once per visit of the home; the markup is the same either way.
   const [onScroll] = useState(heroWaitsForScroll);
   const delays = HERO_WORD_DELAYS[onScroll ? "scroll" : "load"];
@@ -64,22 +68,24 @@ export function HeroLines({ lines, coveredBy }: HeroLinesProps) {
       ref={layerRef}
       className="pointer-events-none fixed inset-x-0 top-0 z-31 h-lvh font-flex text-strap font-medium whitespace-nowrap text-white-graw uppercase max-lg:hidden"
     >
-      <SplitReveal
-        split="lines"
-        {...reveal}
-        delay={delays[1]}
-        className="absolute top-659 left-279.5"
-      >
-        {lines[0]}
-      </SplitReveal>
-      <SplitReveal
-        split="lines"
-        {...reveal}
-        delay={delays[2]}
-        className="absolute top-659 left-1060.5"
-      >
-        {lines[1]}
-      </SplitReveal>
+      <div ref={driftRef} className="absolute inset-0">
+        <SplitReveal
+          split="lines"
+          {...reveal}
+          delay={delays[1]}
+          className="absolute top-659 left-279.5"
+        >
+          {lines[0]}
+        </SplitReveal>
+        <SplitReveal
+          split="lines"
+          {...reveal}
+          delay={delays[2]}
+          className="absolute top-659 left-1060.5"
+        >
+          {lines[1]}
+        </SplitReveal>
+      </div>
     </div>
   );
 }
