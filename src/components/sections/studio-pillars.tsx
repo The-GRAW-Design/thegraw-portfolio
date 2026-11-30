@@ -249,7 +249,7 @@ export function StudioPillars() {
     <section
       ref={rootRef}
       data-header-theme="light"
-      className="relative h-lvh min-h-640 overflow-hidden bg-black-graw text-white-graw motion-reduce:h-auto lg:min-h-0"
+      className="relative h-lvh overflow-hidden bg-black-graw text-white-graw motion-reduce:h-auto max-sm:min-h-640"
     >
       <div
         data-track

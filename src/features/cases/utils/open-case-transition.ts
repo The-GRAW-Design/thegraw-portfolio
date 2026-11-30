@@ -1,14 +1,15 @@
 import { COMING_SOON_IMAGE } from "@/constants/projects";
 import { DURATION, EASE, gsap } from "@/lib/gsap";
 import type { Project } from "@/types/project";
+import { designUnit } from "@/utils/design-unit";
 import { firstGalleryMedia } from "@/utils/project-gallery";
 
 /**
  * Site 2.0 "Project Open": the first gallery box, 1763 wide at (79, 705) of
- * the 1920 frame; phones 14px from the sides, under the name.
+ * the 1920 frame; phones 14 from the sides (393 frame), under the name.
  */
 const DESKTOP = "(min-width: 64rem)";
-const FRAME = 1920;
+const MOBILE_SIDE = 14;
 const BOX = { left: 79, top: 705, width: 1763, height: 1017 } as const;
 /** Phones: where the box roughly starts, as a share of the screen height. */
 const MOBILE_TOP = 0.45;
@@ -41,7 +42,7 @@ function landing(project: Project) {
 /** Where that box sits once the page opens at its top. */
 function landingBox(ratio: number) {
   if (window.matchMedia(DESKTOP).matches) {
-    const unit = window.innerWidth / FRAME;
+    const unit = designUnit();
     const width = BOX.width * unit;
     return {
       top: BOX.top * unit,
@@ -50,10 +51,11 @@ function landingBox(ratio: number) {
       height: width * ratio,
     };
   }
-  const width = window.innerWidth - 28;
+  const side = MOBILE_SIDE * designUnit();
+  const width = window.innerWidth - side * 2;
   return {
     top: window.innerHeight * MOBILE_TOP,
-    left: 14,
+    left: side,
     width,
     height: width * ratio,
   };

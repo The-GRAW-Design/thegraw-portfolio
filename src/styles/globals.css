@@ -397,6 +397,18 @@
   --mobile: calc(min(100vw, 37.5rem) / 393);
 }
 
+/*
+ * Tablets upright (and other screens between the two frames): the 393px
+ * mobile frames scale with the width, type and rem sizes included, the way
+ * the desktop frame scales from 1920. Media queries keep the browser's rem.
+ */
+@media (40rem <= width < 64rem) {
+  :root {
+    --spacing: calc(100vw / 393);
+    font-size: calc(100vw / 393 * 16);
+  }
+}
+
 @media (width >= 64rem) {
   :root {
     --spacing: var(--fluid);

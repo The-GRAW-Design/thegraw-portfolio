@@ -27,7 +27,7 @@ export function NotFoundSection() {
       <DitherImage {...NOT_FOUND_DITHER} animation="intro" />
       <Reveal
         delay={0.9}
-        className="absolute top-199 left-14 flex w-[calc(var(--mobile)*365)] flex-col gap-25 lg:contents"
+        className="absolute top-199 left-14 flex w-[calc(var(--mobile)*365)] flex-col gap-25 sm:top-[23.36svh] lg:contents"
       >
         <SplitReveal
           as="h1"
