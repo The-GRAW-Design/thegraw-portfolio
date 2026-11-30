@@ -15,7 +15,10 @@ import {
   BAYER_SIZE,
   createBayerThresholds,
 } from "@/features/dither-image/utils/bayer";
-import { ditherCellSize } from "@/features/dither-image/utils/color";
+import {
+  ditherCellSize,
+  layoutCellScale,
+} from "@/features/dither-image/utils/color";
 import {
   MAX_PALETTE_STOPS,
   resolvePalette,
@@ -373,7 +376,7 @@ export function useDitherScene(
       );
 
       const { cell, subsamples } = ditherCellSize(
-        pixelSize,
+        pixelSize * layoutCellScale(),
         renderer.getPixelRatio(),
       );
       bakeMaterial.uniforms.uPixelSize.value = cell;

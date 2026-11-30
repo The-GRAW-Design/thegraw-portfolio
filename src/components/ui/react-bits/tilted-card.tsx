@@ -12,8 +12,8 @@ type TiltedCardProps = {
   scaleOnHover?: number;
   /** Largest tilt, in degrees, with the cursor at an edge. */
   rotateAmplitude?: number;
-  /** Perspective of the tilt, in px. */
-  perspective?: number;
+  /** Perspective of the tilt: px, or any CSS length (e.g. in design px). */
+  perspective?: number | string;
   /** 0 snappy … 1 floaty: the spring the tilt follows. */
   smoothness?: number;
   /** How far the face shifts against the tilt, per unit of `depth`. */
@@ -27,9 +27,9 @@ type TiltedCardProps = {
 
 type Springs = Record<string, number>;
 
-/** Each layer shifts with the tilt by its depth. */
+/** Each layer shifts with the tilt by its depth (design px: 2K/4K scale it). */
 const LAYER_TRANSFORM =
-  "translate3d(calc(var(--tc-px, 0) * var(--tc-depth, 0) * 1px), calc(var(--tc-py, 0) * var(--tc-depth, 0) * 1px), 0)";
+  "translate3d(calc(var(--tc-px, 0) * var(--tc-depth, 0) * var(--spacing)), calc(var(--tc-py, 0) * var(--tc-depth, 0) * var(--spacing)), 0)";
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
@@ -169,7 +169,8 @@ export function TiltedCard({
         const offsetX = -Math.sin(radiansY) * 22;
         const offsetY = 12 + 16 * state.lift + Math.sin(radiansX) * 18;
         const spread = scale * (0.86 + 0.04 * state.lift);
-        shade.style.transform = `translate3d(${offsetX.toFixed(2)}px, ${offsetY.toFixed(2)}px, 0) scale(${spread.toFixed(4)})`;
+        // In design px, so the shadow keeps its reach on 2K and 4K.
+        shade.style.transform = `translate3d(calc(${offsetX.toFixed(2)} * var(--spacing)), calc(${offsetY.toFixed(2)} * var(--spacing)), 0) scale(${spread.toFixed(4)})`;
         shade.style.opacity = (s.shadow * (0.6 + 0.4 * state.lift)).toFixed(3);
       }
 
@@ -297,12 +298,15 @@ export function TiltedCard({
         "relative m-0 size-full select-none data-active:z-2",
         className,
       )}
-      style={{ perspective: `${perspective}px` }}
+      style={{
+        perspective:
+          typeof perspective === "number" ? `${perspective}px` : perspective,
+      }}
     >
       <div
         ref={shadowRef}
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-black opacity-0 blur-[20px] will-change-[transform,opacity]"
+        className="pointer-events-none absolute inset-0 bg-black opacity-0 blur-[calc(var(--spacing)*20)] will-change-[transform,opacity]"
       />
       <div
         ref={bodyRef}

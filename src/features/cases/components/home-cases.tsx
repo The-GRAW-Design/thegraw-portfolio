@@ -420,7 +420,7 @@ export function HomeCases({ band }: HomeCasesProps) {
           </span>
           <span
             aria-hidden
-            className="h-19 w-[0.5px] bg-white lg:h-[0.611px] lg:w-full"
+            className="h-19 w-[0.5px] bg-white lg:h-[calc(var(--spacing)*0.611)] lg:w-full"
           />
           <span className="text-dim">
             <span className="sr-only">de </span>

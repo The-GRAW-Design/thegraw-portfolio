@@ -18,6 +18,12 @@ import { EASE, gsap, ScrollTrigger } from "@/lib/gsap";
 import { asset } from "@/utils/asset";
 
 const MAX_DPR = 2;
+/**
+ * Most pixels drawn per frame (a 4K screen at 1x): past it (5K, 4K on a 2x
+ * screen) the canvas renders a little under the device resolution, so the
+ * full-screen sword keeps its frame rate.
+ */
+const MAX_PIXELS = 3840 * 2160;
 /** A narrow lens: the sword keeps the flat look of the Figma image. */
 const FOV = 18;
 /** Model units along x: blade tip and pommel end. */
@@ -152,6 +158,13 @@ export function useSwordScene(
       if (!width || !height) return;
       viewport.width = width;
       viewport.height = height;
+      renderer.setPixelRatio(
+        Math.min(
+          window.devicePixelRatio,
+          MAX_DPR,
+          Math.sqrt(MAX_PIXELS / (width * height)),
+        ),
+      );
       renderer.setSize(width, height, false);
       const distance = height / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
       camera.aspect = width / height;
