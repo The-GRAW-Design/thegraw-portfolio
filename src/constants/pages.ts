@@ -106,10 +106,11 @@ export const STUDIO_PAGE = {
       heading: "Propósito",
       body: "Impulsionamos marcas com clareza, design autêntico e experiências digitais criadas com propósito.",
       // Desktop: the row's top (173, 415 and 740 of the 1069px frame) and
-      // the text's x in the 1920 frame; phones: the block's top.
+      // the text's x in the 1920 frame; phones: the block's top (tablets: at
+      // the same share of the screen, which is shorter than a phone's).
       className: "lg:top-[16.18%]",
       textClassName: "lg:left-1014",
-      mobileClassName: "top-329",
+      mobileClassName: "top-329 sm:top-[38.62%]",
     },
     {
       id: "pillars",
@@ -130,7 +131,7 @@ export const STUDIO_PAGE = {
       ],
       className: "lg:top-[38.82%]",
       textClassName: "lg:left-1021",
-      mobileClassName: "top-318",
+      mobileClassName: "top-318 sm:top-[37.32%]",
     },
     {
       id: "foundations",
@@ -138,7 +139,7 @@ export const STUDIO_PAGE = {
       body: "Um bom trabalho começa pela escuta. Fazemos as perguntas certas, entendemos o desafio e tomamos decisões conscientes em cada etapa da primeira ideia ao último detalhe.",
       className: "lg:top-[69.22%]",
       textClassName: "lg:left-1018",
-      mobileClassName: "top-324",
+      mobileClassName: "top-324 sm:top-[38.03%]",
     },
   ],
 } as const;
