@@ -82,6 +82,33 @@
   --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
   --ease-power2-in-out: cubic-bezier(0.455, 0.03, 0.515, 0.955);
   --ease-menu-visual: cubic-bezier(0.819, 0.077, 0, 1);
+
+  /* "Gire o aparelho": the phone turns upright, rests, and turns back. */
+  --animate-turn-upright: turn-upright 3s var(--ease-power2-in-out) infinite;
+
+  @keyframes turn-upright {
+    0%,
+    15% {
+      rotate: -90deg;
+    }
+    45%,
+    85% {
+      rotate: 0deg;
+    }
+    100% {
+      rotate: -90deg;
+    }
+  }
+}
+
+/*
+ * Phones and tablets held sideways (a touch screen without hover): the site
+ * is made for them upright, so a notice covers it until they turn back.
+ */
+@custom-variant touch-landscape {
+  @media (hover: none) and (pointer: coarse) and (orientation: landscape) {
+    @slot;
+  }
 }
 
 /* Type scale: Figma sizes scaled by the design frame width (`--fluid`). */
@@ -164,6 +191,11 @@
   --text-menu-cta: calc(var(--spacing) * 23.2);
   --text-menu-cta--line-height: 0.93;
   --text-menu-cta--letter-spacing: -0.04em;
+  /* "Gire o aparelho" notice, by the height of a sideways screen. */
+  --text-notice: 11svh;
+  --text-notice--line-height: 1;
+  --text-notice-copy: 4.5svh;
+  --text-notice-copy--line-height: 1.2;
   --text-small-sm: 1.1594rem;
   --text-small-sm--line-height: 1.04;
 

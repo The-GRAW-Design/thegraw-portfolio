@@ -44,6 +44,8 @@ const twMerge = extendTailwindMerge({
         "micro",
         "soon",
         // Site 2.0
+        "notice",
+        "notice-copy",
         "headline",
         "headline-sm",
         "headline-wide",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/layout/header";
+import { RotateNotice } from "@/components/layout/rotate-notice";
 import { SkipLink } from "@/components/layout/skip-link";
 import { SITE_CONFIG } from "@/constants/site";
 import { PageTransition } from "@/features/page-transition";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           <PageTransition />
         </SmoothScrollProvider>
+        <RotateNotice />
       </body>
     </html>
   );
