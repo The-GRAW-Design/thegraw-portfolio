@@ -12,8 +12,13 @@ const FRAME = 1920;
 const BOX = { left: 79, top: 705, width: 1763, height: 1017 } as const;
 /** Phones: where the box roughly starts, as a share of the screen height. */
 const MOBILE_TOP = 0.45;
-/** Longest wait for the project page before the overlay lets go anyway. */
+/**
+ * Longest wait for the first image once the project page is in, and for the
+ * page itself (a slow connection), before the overlay lets go anyway (ms).
+ * Letting go while the old page is still there would flash it back.
+ */
 const MAX_WAIT = 4000;
+const MAX_ROUTE_WAIT = 15000;
 
 type OpenCaseOptions = {
   /** The case image that was clicked: the overlay starts on its box. */
@@ -67,16 +72,20 @@ function layer(src: string, className: string) {
 function projectPageReady(slug: string) {
   return new Promise<HTMLElement | null>((resolve) => {
     const started = performance.now();
+    let arrived = 0;
     const check = () => {
+      const now = performance.now();
       const box = document.querySelector<HTMLElement>("[data-project-hero]");
       const image = box?.querySelector("img");
       const here = window.location.pathname.includes(`/cases/${slug}`);
+      if (here && box && !arrived) arrived = now;
       if (here && box && (!image || image.complete)) {
         resolve(box);
         return;
       }
-      if (performance.now() - started > MAX_WAIT) {
-        resolve(null);
+      const waited = arrived ? now - arrived > MAX_WAIT : false;
+      if (waited || now - started > MAX_ROUTE_WAIT) {
+        resolve(here ? box : null);
         return;
       }
       requestAnimationFrame(check);

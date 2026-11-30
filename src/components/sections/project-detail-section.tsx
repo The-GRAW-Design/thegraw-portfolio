@@ -1,10 +1,11 @@
 import { ComingSoon } from "@/components/ui/coming-soon";
 import { GalleryImage } from "@/components/ui/gallery-image";
+import { ImageWarmup } from "@/components/ui/image-warmup";
 import { Reveal } from "@/components/ui/reveal";
 import { SplitReveal } from "@/components/ui/split-reveal";
 import { ProjectOverview } from "@/components/sections/project-overview";
 import type { Project, ProjectMedia, ProjectRow } from "@/types/project";
-import { galleryItems } from "@/utils/project-gallery";
+import { galleryImageSources, galleryItems } from "@/utils/project-gallery";
 
 type ProjectDetailSectionProps = {
   project: Project;
@@ -17,7 +18,7 @@ const BOX = { width: 1763, height: 1017 } as const;
 const mediaKey = (media: ProjectMedia) => media.src ?? media.logo.layers[0].src;
 
 /** Boxes side by side, sized by their aspect so they share one height. */
-function GalleryRow({ row }: { row: ProjectRow }) {
+function GalleryRow({ row, priority }: { row: ProjectRow; priority: boolean }) {
   return (
     <div className="flex gap-7.25 lg:gap-36">
       {row.row.map((media) => (
@@ -29,6 +30,7 @@ function GalleryRow({ row }: { row: ProjectRow }) {
             media={media}
             sizes="(min-width: 1024px) 46vw, 50vw"
             className="p-0 lg:p-0"
+            priority={priority}
           />
         </div>
       ))}
@@ -88,6 +90,9 @@ export function ProjectDetailSection({ project }: ProjectDetailSectionProps) {
         )}
       </div>
 
+      {/* The rest of the gallery loads in order behind the first box, so a
+          box is ready by the time the scroll reaches it. */}
+      {gallery && <ImageWarmup sources={galleryImageSources(gallery)} />}
       <div className="mt-30 flex flex-col gap-8 lg:mt-164.25 lg:gap-43">
         {gallery ? (
           galleryItems(gallery).map((item, index) => (
@@ -97,12 +102,13 @@ export function ProjectDetailSection({ project }: ProjectDetailSectionProps) {
               data-project-hero={index === 0 ? "" : undefined}
             >
               {"row" in item ? (
-                <GalleryRow row={item} />
+                <GalleryRow row={item} priority={index === 0} />
               ) : (
                 <GalleryImage
                   media={item}
                   sizes="(min-width: 1024px) 92vw, 100vw"
                   className="p-0 lg:p-0"
+                  priority={index === 0}
                 />
               )}
             </div>
@@ -113,6 +119,7 @@ export function ProjectDetailSection({ project }: ProjectDetailSectionProps) {
               <GalleryImage
                 media={{ ...BOX, logo: project.logo }}
                 className="p-0 lg:p-0"
+                priority
               />
             )}
             <Reveal wipe="up">
@@ -125,6 +132,7 @@ export function ProjectDetailSection({ project }: ProjectDetailSectionProps) {
                   image={project.hero?.src}
                   scale="page"
                   sizes="92vw"
+                  priority
                 />
               </div>
             </Reveal>

@@ -9,10 +9,18 @@ type LogoLayersProps = {
   alt?: string;
   className?: string;
   style?: CSSProperties;
+  /** Above the fold: its layers load first (`preload`). */
+  priority?: boolean;
 };
 
 /** A logo rebuilt from its Figma SVG layers, each at its own inset. */
-export function LogoLayers({ logo, alt, className, style }: LogoLayersProps) {
+export function LogoLayers({
+  logo,
+  alt,
+  className,
+  style,
+  priority = false,
+}: LogoLayersProps) {
   return (
     <div
       role={alt ? "img" : undefined}
@@ -27,7 +35,7 @@ export function LogoLayers({ logo, alt, className, style }: LogoLayersProps) {
           className="absolute"
           style={{ inset: layer.inset }}
         >
-          <Image src={layer.src} alt="" fill sizes="40vw" />
+          <Image src={layer.src} alt="" fill sizes="40vw" preload={priority} />
         </div>
       ))}
     </div>
