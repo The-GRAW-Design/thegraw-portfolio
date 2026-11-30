@@ -28,7 +28,7 @@ export function ArrowButton({
     <button
       type={type}
       className={cn(
-        "group relative block size-26.5 overflow-hidden bg-red-graw text-white-graw backdrop-blur-[1.2px] transition-[scale] duration-300 ease-power3 active:scale-90 lg:size-48 lg:bg-ash/20",
+        "group relative block size-26.5 overflow-hidden bg-red-graw text-white-graw backdrop-blur-[calc(var(--spacing)*1.2)] transition-[scale] duration-300 ease-power3 active:scale-90 lg:size-48 lg:bg-ash/20",
         className,
       )}
       {...props}

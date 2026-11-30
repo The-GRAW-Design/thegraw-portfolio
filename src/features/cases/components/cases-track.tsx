@@ -10,6 +10,7 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { gsap, useGSAP } from "@/lib/gsap";
 import type { Project } from "@/types/project";
 import { cn } from "@/utils/cn";
+import { DESKTOP_QUERY } from "@/constants/breakpoints";
 
 /** Figma: the 2338px card row is centered on the 1920 frame. */
 const START_OFFSET = -209 / 1920;
@@ -67,7 +68,7 @@ export function CasesTrack({
 
       const range = () => Math.min(0, viewport.clientWidth - track.scrollWidth);
       const clamp = (value: number) => gsap.utils.clamp(range(), 0, value);
-      const desktop = window.matchMedia("(min-width: 64rem)").matches;
+      const desktop = window.matchMedia(DESKTOP_QUERY).matches;
       let target = clamp(
         viewport.clientWidth * (desktop ? startOffset : mobileStartOffset),
       );

@@ -9,10 +9,20 @@ type GalleryImageProps = {
   sizes?: string;
   /** Classes of the frame around the box (its Figma padding). */
   className?: string;
+  /** The first box of the page: its image loads first. */
+  priority?: boolean;
 };
 
 /** A logo centered on its panel, drawn from its Figma layers. */
-function LogoPanel({ logo, box }: { logo: ProjectLogo; box: ProjectMedia }) {
+function LogoPanel({
+  logo,
+  box,
+  priority,
+}: {
+  logo: ProjectLogo;
+  box: ProjectMedia;
+  priority: boolean;
+}) {
   return (
     <div
       className={cn(
@@ -22,6 +32,7 @@ function LogoPanel({ logo, box }: { logo: ProjectLogo; box: ProjectMedia }) {
     >
       <LogoLayers
         logo={logo}
+        priority={priority}
         style={{ width: `${(logo.width / box.width) * 100}%` }}
       />
     </div>
@@ -36,6 +47,7 @@ export function GalleryImage({
   media,
   sizes = "(min-width: 1024px) 80vw, 100vw",
   className,
+  priority = false,
 }: GalleryImageProps) {
   return (
     <Reveal
@@ -47,9 +59,15 @@ export function GalleryImage({
         style={{ aspectRatio: `${media.width} / ${media.height}` }}
       >
         {media.logo ? (
-          <LogoPanel logo={media.logo} box={media} />
+          <LogoPanel logo={media.logo} box={media} priority={priority} />
         ) : (
-          <ParallaxImage src={media.src} alt="" sizes={sizes} settle="scroll" />
+          <ParallaxImage
+            src={media.src}
+            alt=""
+            sizes={sizes}
+            priority={priority}
+            settle="scroll"
+          />
         )}
       </div>
     </Reveal>

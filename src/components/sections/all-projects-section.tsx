@@ -35,7 +35,7 @@ export function AllProjectsSection() {
               >
                 <TiltedCard
                   caption={project.name}
-                  perspective={2400}
+                  perspective="calc(var(--spacing) * 2400)"
                   rotateAmplitude={10}
                   className="absolute inset-0"
                 >

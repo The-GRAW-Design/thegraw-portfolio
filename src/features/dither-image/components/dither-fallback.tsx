@@ -12,6 +12,7 @@ import {
 } from "@/features/dither-image/utils/bayer";
 import {
   ditherCellSize,
+  layoutCellScale,
   figmaLuma,
   quantizeChannel,
 } from "@/features/dither-image/utils/color";
@@ -78,7 +79,7 @@ export function DitherFallback({
       const canvasWidth = Math.round(width * dpr);
       const canvasHeight = Math.round(height * dpr);
       const { cell, subsamples: cellSubsamples } = ditherCellSize(
-        pixelSize,
+        pixelSize * layoutCellScale(),
         dpr,
       );
       const subsamples = quantize === "ordered" ? cellSubsamples : 1;

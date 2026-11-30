@@ -13,6 +13,7 @@ type ParallaxImageProps = {
   /** Classes for the image, e.g. a Figma crop via `object-[x_y]`. */
   imageClassName?: string;
   sizes?: string;
+  /** Above the fold: loaded first, at high priority (`preload`). */
   priority?: boolean;
   /** Travel in percent of the image height. */
   amount?: number;
@@ -89,7 +90,8 @@ export function ParallaxImage({
           alt={alt}
           fill
           sizes={sizes}
-          priority={priority}
+          preload={priority}
+          fetchPriority={priority ? "high" : undefined}
           className={cn("object-cover will-change-transform", imageClassName)}
         />
       </div>

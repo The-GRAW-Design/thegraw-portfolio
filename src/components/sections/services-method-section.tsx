@@ -12,6 +12,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { EASE, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import type { ServiceId } from "@/types/project";
 import { cn } from "@/utils/cn";
+import { DESKTOP_QUERY } from "@/constants/breakpoints";
 
 type ServicesMethodSectionProps = {
   /** The selected service: the rows show its texts. */
@@ -40,7 +41,7 @@ export function ServicesMethodSection({
   copy = false,
 }: ServicesMethodSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const desktop = useMediaQuery("(min-width: 64rem)");
+  const desktop = useMediaQuery(DESKTOP_QUERY);
   const [open, setOpen] = useState<number | null>(null);
   const id = useId();
 

@@ -1,4 +1,5 @@
 import type { DitherQuantize } from "@/features/dither-image/types";
+import { designUnit } from "@/utils/design-unit";
 
 /**
  * Figma treats the image texture as linear and converts it to sRGB before
@@ -37,6 +38,15 @@ export function quantizeChannel(
  * 0.8 CSS px. Measured against a 1:1 Figma render of the hero.
  */
 export const FIGMA_RENDER_SCALE = 1.25;
+
+/**
+ * The layout scales with the width (`designUnit`): past its Figma frame
+ * (2K and 4K desktops, upright tablets) the cells grow with it, so the grain
+ * keeps its size against the image; narrower screens keep Figma's cell.
+ */
+export function layoutCellScale() {
+  return Math.max(1, designUnit());
+}
 
 /** Ordered-dither subsamples per axis on a 1x screen (halved on 2x). */
 export const SUBSAMPLES_AT_1X = 4;

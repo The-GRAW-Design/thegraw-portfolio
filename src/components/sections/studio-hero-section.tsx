@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState, type PointerEvent } from "react";
+import { useRef, useState } from "react";
 import { ArrowButton } from "@/components/ui/arrow-button";
 import { ParallaxImage } from "@/components/ui/parallax-image";
 import { ProximityText } from "@/components/ui/proximity-text";
@@ -15,11 +15,6 @@ import { cn } from "@/utils/cn";
 const MEMBER_COUNT = TEAM_MEMBERS.length;
 /** Parallax travel of the photos, in percent of their height. */
 const PHOTO_DRIFT = 3;
-/**
- * Photo hover: how far it pans toward the cursor (px), no zoom. It stays
- * within the room the parallax scale leaves around the photo.
- */
-const PAN = 18;
 /** Photo swap: the new photo wipes in over the old one, which drifts away. */
 const SWAP_DURATION = 1.1;
 const SWAP_ZOOM = 1.12;
@@ -47,28 +42,10 @@ export function StudioHeroSection() {
     setIndex((current) => (current + step + MEMBER_COUNT) % MEMBER_COUNT);
   };
 
+  // The photo stays still under the cursor (asked on 2026-11-29): it only
+  // drifts with the scroll and swaps with the arrows.
   const photoRef = useRef<HTMLDivElement>(null);
-  const panTo = useRef<{
-    x: (value: number) => void;
-    y: (value: number) => void;
-  } | null>(null);
   const reducedMotion = useReducedMotion();
-
-  useGSAP(
-    () => {
-      const pan = photoRef.current?.querySelector("[data-pan]");
-      if (!pan || reducedMotion) return;
-      const options = { duration: 0.9, ease: EASE.out };
-      panTo.current = {
-        x: gsap.quickTo(pan, "x", options),
-        y: gsap.quickTo(pan, "y", options),
-      };
-      return () => {
-        panTo.current = null;
-      };
-    },
-    { scope: photoRef, dependencies: [reducedMotion] },
-  );
 
   // Swap: the next photo wipes in from the arrow's side, settling from a
   // slight zoom, while the current one drifts the other way and darkens.
@@ -140,23 +117,6 @@ export function StudioHeroSection() {
     { scope: photoRef, dependencies: [index] },
   );
 
-  // The photo leans toward the cursor.
-  const onPhotoMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
-    const pan = panTo.current;
-    if (!pan || event.pointerType !== "mouse") return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-    pan.x(x * PAN);
-    pan.y(y * PAN);
-  }, []);
-  const onPhotoLeave = useCallback(() => {
-    const pan = panTo.current;
-    if (!pan) return;
-    pan.x(0);
-    pan.y(0);
-  }, []);
-
   return (
     <section
       data-header-theme="light"
@@ -172,39 +132,35 @@ export function StudioHeroSection() {
           the stacked slides stay under the name and the role. */}
       <div
         ref={photoRef}
-        onPointerMove={onPhotoMove}
-        onPointerLeave={onPhotoLeave}
         className="absolute inset-x-0 top-0 isolate h-644 overflow-hidden lg:h-651"
       >
-        <div data-pan className="absolute inset-0">
-          {TEAM_MEMBERS.map((person, personIndex) => (
-            <div
-              key={person.name}
-              data-slide
-              className={cn(
-                "absolute inset-0 overflow-hidden",
-                personIndex !== 0 && "invisible",
-              )}
-            >
-              <div data-slide-inner className="absolute inset-0">
-                <ParallaxImage
-                  src={person.photo}
-                  alt=""
-                  priority={personIndex === 0}
-                  sizes="100vw"
-                  amount={PHOTO_DRIFT}
-                  imageClassName={person.photoClassName}
-                  settle="load"
-                />
-              </div>
-              <div
-                data-slide-shade
-                aria-hidden
-                className="pointer-events-none absolute inset-0 bg-black-graw opacity-0"
+        {TEAM_MEMBERS.map((person, personIndex) => (
+          <div
+            key={person.name}
+            data-slide
+            className={cn(
+              "absolute inset-0 overflow-hidden",
+              personIndex !== 0 && "invisible",
+            )}
+          >
+            <div data-slide-inner className="absolute inset-0">
+              <ParallaxImage
+                src={person.photo}
+                alt=""
+                priority={personIndex === 0}
+                sizes="100vw"
+                amount={PHOTO_DRIFT}
+                imageClassName={person.photoClassName}
+                settle="load"
               />
             </div>
-          ))}
-        </div>
+            <div
+              data-slide-shade
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-black-graw opacity-0"
+            />
+          </div>
+        ))}
       </div>
 
       <h1 className="sr-only">{STUDIO_PAGE.title}</h1>
@@ -215,7 +171,7 @@ export function StudioHeroSection() {
         aria-roledescription="carrossel"
         aria-label="Equipe"
         className={cn(
-          "max-lg:contents lg:absolute lg:top-285 lg:flex lg:flex-col lg:gap-37",
+          "lg:absolute lg:top-285 lg:flex lg:flex-col lg:gap-37 max-lg:contents",
           member.cardClassName,
         )}
       >

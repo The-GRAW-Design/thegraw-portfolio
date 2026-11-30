@@ -1,7 +1,5 @@
+import { DESKTOP_QUERY } from "@/constants/breakpoints";
 import { isOpeningPage } from "@/features/page-transition";
-
-/** Phones show the hero's words and sword right away. */
-const DESKTOP = "(min-width: 64rem)";
 
 /**
  * Whether the home hero waits for the first scroll to bring in its words and
@@ -9,7 +7,7 @@ const DESKTOP = "(min-width: 64rem)";
  * come in on load (back from another page, or on phones).
  */
 export function heroWaitsForScroll() {
-  return isOpeningPage() && window.matchMedia(DESKTOP).matches;
+  return isOpeningPage() && window.matchMedia(DESKTOP_QUERY).matches;
 }
 
 /**

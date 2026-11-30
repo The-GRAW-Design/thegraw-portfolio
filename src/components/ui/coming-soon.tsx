@@ -15,6 +15,8 @@ type ComingSoonProps = {
   scale?: "box" | "page";
   sizes?: string;
   className?: string;
+  /** Above the fold: its image loads first. */
+  priority?: boolean;
 };
 
 /**
@@ -26,6 +28,7 @@ export function ComingSoon({
   scale = "box",
   sizes = "40vw",
   className,
+  priority = false,
 }: ComingSoonProps) {
   return (
     <div
@@ -43,7 +46,13 @@ export function ComingSoon({
       >
         {/* Figma: the image overflows the card by ~10% so the blur keeps its edges. */}
         <div className="absolute -top-[10.38%] -left-[10.38%] h-[120.75%] w-[120.77%] blur-soon">
-          <ParallaxImage src={image} alt="" sizes={sizes} amount={3} />
+          <ParallaxImage
+            src={image}
+            alt=""
+            sizes={sizes}
+            amount={3}
+            priority={priority}
+          />
         </div>
         {/* A sheen sweeps the label now and then (React Bits ShinyText). */}
         <p className="relative flex h-full items-center justify-center text-soon font-medium whitespace-nowrap text-white">

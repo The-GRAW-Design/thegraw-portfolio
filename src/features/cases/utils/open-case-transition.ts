@@ -1,19 +1,25 @@
 import { COMING_SOON_IMAGE } from "@/constants/projects";
 import { DURATION, EASE, gsap } from "@/lib/gsap";
 import type { Project } from "@/types/project";
+import { designUnit } from "@/utils/design-unit";
 import { firstGalleryMedia } from "@/utils/project-gallery";
+import { DESKTOP_QUERY } from "@/constants/breakpoints";
 
 /**
  * Site 2.0 "Project Open": the first gallery box, 1763 wide at (79, 705) of
- * the 1920 frame; phones 14px from the sides, under the name.
+ * the 1920 frame; phones 14 from the sides (393 frame), under the name.
  */
-const DESKTOP = "(min-width: 64rem)";
-const FRAME = 1920;
+const MOBILE_SIDE = 14;
 const BOX = { left: 79, top: 705, width: 1763, height: 1017 } as const;
 /** Phones: where the box roughly starts, as a share of the screen height. */
 const MOBILE_TOP = 0.45;
-/** Longest wait for the project page before the overlay lets go anyway. */
+/**
+ * Longest wait for the first image once the project page is in, and for the
+ * page itself (a slow connection), before the overlay lets go anyway (ms).
+ * Letting go while the old page is still there would flash it back.
+ */
 const MAX_WAIT = 4000;
+const MAX_ROUTE_WAIT = 15000;
 
 type OpenCaseOptions = {
   /** The case image that was clicked: the overlay starts on its box. */
@@ -35,8 +41,8 @@ function landing(project: Project) {
 
 /** Where that box sits once the page opens at its top. */
 function landingBox(ratio: number) {
-  if (window.matchMedia(DESKTOP).matches) {
-    const unit = window.innerWidth / FRAME;
+  if (window.matchMedia(DESKTOP_QUERY).matches) {
+    const unit = designUnit();
     const width = BOX.width * unit;
     return {
       top: BOX.top * unit,
@@ -45,10 +51,11 @@ function landingBox(ratio: number) {
       height: width * ratio,
     };
   }
-  const width = window.innerWidth - 28;
+  const side = MOBILE_SIDE * designUnit();
+  const width = window.innerWidth - side * 2;
   return {
     top: window.innerHeight * MOBILE_TOP,
-    left: 14,
+    left: side,
     width,
     height: width * ratio,
   };
@@ -67,16 +74,20 @@ function layer(src: string, className: string) {
 function projectPageReady(slug: string) {
   return new Promise<HTMLElement | null>((resolve) => {
     const started = performance.now();
+    let arrived = 0;
     const check = () => {
+      const now = performance.now();
       const box = document.querySelector<HTMLElement>("[data-project-hero]");
       const image = box?.querySelector("img");
       const here = window.location.pathname.includes(`/cases/${slug}`);
+      if (here && box && !arrived) arrived = now;
       if (here && box && (!image || image.complete)) {
         resolve(box);
         return;
       }
-      if (performance.now() - started > MAX_WAIT) {
-        resolve(null);
+      const waited = arrived ? now - arrived > MAX_WAIT : false;
+      if (waited || now - started > MAX_ROUTE_WAIT) {
+        resolve(here ? box : null);
         return;
       }
       requestAnimationFrame(check);
