@@ -23,7 +23,8 @@ const ROLL =
 /**
  * Figma "Services" 2.0 states (Frame 35027, 35073, 35074): the three
  * services in a fixed order, the selected one in Pirata One, and its text
- * under the list, 65 below it, at the left of the list's 950 box. Each line
+ * at the left of the page, level with the last line of the list (as the
+ * user showed on 2026-11-29; phones keep it under the list). Each line
  * holds both faces: picking a service rolls its line up into Pirata One while
  * the one picked before rolls back down; the third line stays still. Its text
  * comes in once the old one has gone. Desktop: the list ends where the
@@ -41,14 +42,16 @@ export function ServicesIntroSection({
       className="pt-112 pb-59.5 lg:pt-189 lg:pb-65"
     >
       {!copy && <h1 className="sr-only">{SERVICES_PAGE.title}</h1>}
-      {/* Desktop: the 950 box of the list ends where the header "Menu"
-          ends; that word (`text-nav`) is centred in its 129 wide button, 37
-          from the edge, and the last letter of each service keeps 0.05em of
-          side bearing inside its box. */}
-      <div className="px-14 lg:mr-[calc(var(--spacing)*37+(var(--spacing)*129-var(--text-nav)*2.38)/2-var(--text-title)*0.05)] lg:ml-auto lg:w-950 lg:px-0">
+      {/* Desktop: the list on the right and the text on the left, level with
+          its last line. The list ends where the header "Menu" ends; that
+          word (`text-nav`, 2.38em) is centred in its 129 wide button, 37 from
+          the edge, and the last letter of each service keeps 0.05em of side
+          bearing inside its box. The text starts where the header "contato"
+          (3.17em, 129 wide button 36 from the edge) starts. */}
+      <div className="px-14 lg:flex lg:flex-row-reverse lg:items-end lg:justify-between lg:pr-[calc(var(--spacing)*37+(var(--spacing)*129-var(--text-nav)*2.38)/2-var(--text-title)*0.05)] lg:pl-[calc(var(--spacing)*36+(var(--spacing)*129-var(--text-nav)*3.17)/2)]">
         <ul
           aria-label={SERVICES_PAGE.title}
-          className="flex flex-col items-start lg:items-end"
+          className="flex flex-col items-start lg:w-950 lg:items-end"
         >
           {SERVICE_OFFER.map((service, index) => {
             const pressed = service.id === active;
@@ -109,8 +112,10 @@ export function ServicesIntroSection({
         </ul>
 
         {/* Each service's text (Figma 24px in a 608 box; phones 12px at
-            y 293 in a 106 tall box), stacked so the tallest sets the room. */}
-        <div className="mt-22 grid min-h-106 lg:mt-65 lg:min-h-0">
+            y 293 in a 106 tall box), stacked so the tallest sets the room.
+            Desktop: centred on the last line of the list (a `text-title`
+            line, 1.2 tall), whatever the length of the text. */}
+        <div className="mt-22 grid min-h-106 lg:mt-0 lg:mb-[calc(var(--text-title)*0.6)] lg:min-h-0 lg:translate-y-1/2 lg:items-center">
           {SERVICE_OFFER.map((service) => {
             const shown = service.id === active;
             return (
