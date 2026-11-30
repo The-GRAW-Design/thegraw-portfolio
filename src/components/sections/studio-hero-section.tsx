@@ -171,7 +171,7 @@ export function StudioHeroSection() {
         aria-roledescription="carrossel"
         aria-label="Equipe"
         className={cn(
-          "max-lg:contents lg:absolute lg:top-285 lg:flex lg:flex-col lg:gap-37",
+          "lg:absolute lg:top-285 lg:flex lg:flex-col lg:gap-37 max-lg:contents",
           member.cardClassName,
         )}
       >
