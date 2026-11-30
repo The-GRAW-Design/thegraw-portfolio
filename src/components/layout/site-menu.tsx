@@ -185,7 +185,7 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
       />
       <div
         data-menu-panel
-        className="absolute top-24 right-17 left-14 h-805 overflow-hidden bg-menu [clip-path:polygon(0%_0%,100%_0%,100%_0%,0%_0%)] max-lg:[--spacing:min(1px,calc((100svh_-_47px)/805))] lg:inset-x-auto lg:top-31 lg:right-55 lg:h-629 lg:w-1420"
+        className="absolute top-24 right-17 left-14 h-805 overflow-hidden bg-menu [clip-path:polygon(0%_0%,100%_0%,100%_0%,0%_0%)] lg:inset-x-auto lg:top-31 lg:right-55 lg:h-629 lg:w-1420 max-lg:[--spacing:min(var(--mobile-unit),calc((100svh_-_47px)/805))]"
       >
         <nav
           data-menu-content
@@ -259,7 +259,7 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
           ref={closeRef}
           type="button"
           aria-label="Fechar menu"
-          className="group absolute top-10 right-11 pt-5 pb-4 pl-19 font-flex text-menu-close text-red-graw max-lg:text-menu-close-sm lg:top-14.25 lg:px-19"
+          className="group absolute top-10 right-11 pt-5 pb-4 pl-19 font-flex text-menu-close text-red-graw lg:top-14.25 lg:px-19 max-lg:text-menu-close-sm"
           onClick={onClose}
         >
           <ShuffleText>Voltar</ShuffleText>

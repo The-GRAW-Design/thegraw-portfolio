@@ -31,6 +31,7 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { getLenis } from "@/lib/smooth-scroll-provider";
 import type { Project, ProjectCollage } from "@/types/project";
 import { cn } from "@/utils/cn";
+import { DESKTOP_QUERY } from "@/constants/breakpoints";
 
 type CaseWithCollage = Project & { collage: ProjectCollage };
 
@@ -89,7 +90,7 @@ export function HomeCases({ band }: HomeCasesProps) {
   const boxRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [active, setActive] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
-  const desktop = useMediaQuery("(min-width: 64rem)");
+  const desktop = useMediaQuery(DESKTOP_QUERY);
   const reducedMotion = useReducedMotion();
   const tilt = useDeviceTilt(!desktop && !reducedMotion);
   const router = useRouter();

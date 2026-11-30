@@ -7,6 +7,7 @@ import { FULL_FRAME } from "@/features/dither-image/utils/frame";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/utils/cn";
+import { DESKTOP_QUERY } from "@/constants/breakpoints";
 
 const DitherCanvas = dynamic(
   () =>
@@ -53,7 +54,7 @@ export function DitherImage({
 }: DitherImageProps) {
   const webgl = useWebGLSupport();
   const reducedMotion = useReducedMotion();
-  const desktop = useMediaQuery("(min-width: 64rem)");
+  const desktop = useMediaQuery(DESKTOP_QUERY);
   const options = {
     src,
     palette,

@@ -102,6 +102,24 @@
 }
 
 /*
+ * Desktop layout: from 1024px wide, except on a tablet held upright (an
+ * iPad Pro is 1024 wide): touch screens are made upright, so they all take
+ * the mobile layout, scaled (see `--spacing` below). Mirrored in
+ * `constants/breakpoints.ts` for scripts.
+ */
+@custom-variant lg {
+  @media (width >= 64rem) and (not ((hover: none) and (pointer: coarse) and (orientation: portrait))) {
+    @slot;
+  }
+}
+@custom-variant max-lg {
+  @media (width < 64rem),
+    (hover: none) and (pointer: coarse) and (orientation: portrait) {
+    @slot;
+  }
+}
+
+/*
  * Phones and tablets held sideways (a touch screen without hover): the site
  * is made for them upright, so a notice covers it until they turn back.
  */
@@ -395,21 +413,27 @@
   --fluid: calc(100vw / 1920);
   /* Site 2.0 mobile frames are 393px wide (capped on tablets). */
   --mobile: calc(min(100vw, 37.5rem) / 393);
+  /* The mobile layout's `--spacing`, for parts that cap it locally. */
+  --mobile-unit: 1px;
 }
 
 /*
  * Tablets upright (and other screens between the two frames): the 393px
  * mobile frames scale with the width, type and rem sizes included, the way
- * the desktop frame scales from 1920. Media queries keep the browser's rem.
+ * the desktop frame scales from 1920 (an iPad Pro upright is 1024 wide: it
+ * takes this layout too, see the `lg` variant). Media queries keep the
+ * browser's rem.
  */
-@media (40rem <= width < 64rem) {
+@media (40rem <= width < 64rem),
+  (width >= 64rem) and (hover: none) and (pointer: coarse) and (orientation: portrait) {
   :root {
-    --spacing: calc(100vw / 393);
+    --mobile-unit: calc(100vw / 393);
+    --spacing: var(--mobile-unit);
     font-size: calc(100vw / 393 * 16);
   }
 }
 
-@media (width >= 64rem) {
+@media (width >= 64rem) and (not ((hover: none) and (pointer: coarse) and (orientation: portrait))) {
   :root {
     --spacing: var(--fluid);
   }
