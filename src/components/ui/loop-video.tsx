@@ -4,8 +4,14 @@ import { useEffect, useRef } from "react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/utils/cn";
 
+/** AV1, Main profile, level 5.0, 10-bit: the 2560×1440 encodes. */
+const AV1_TYPE = 'video/mp4; codecs="av01.0.12M.10"';
+
 type LoopVideoProps = {
+  /** H.264, for browsers without AV1. */
   src: string;
+  /** The same video in AV1 (far smaller), tried first. */
+  av1?: string;
   /** Its first frame, shown until it plays (and instead of it, without motion). */
   poster: string;
   className?: string;
@@ -17,7 +23,7 @@ type LoopVideoProps = {
  * while it is on screen (off screen it pauses), and with reduced motion it
  * stays on its first frame.
  */
-export function LoopVideo({ src, poster, className }: LoopVideoProps) {
+export function LoopVideo({ src, av1, poster, className }: LoopVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const reducedMotion = useReducedMotion();
 
@@ -68,6 +74,7 @@ export function LoopVideo({ src, poster, className }: LoopVideoProps) {
       poster={poster}
       className={cn("absolute inset-0 size-full object-cover", className)}
     >
+      {av1 && <source src={av1} type={AV1_TYPE} />}
       <source src={src} type="video/mp4" />
     </video>
   );
