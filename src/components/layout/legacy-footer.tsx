@@ -6,12 +6,24 @@ import { ShuffleText } from "@/components/ui/shuffle-text";
 import { UnderReveal } from "@/components/ui/under-reveal";
 import { FOOTER_DARK_DITHER, FOOTER_DITHER } from "@/constants/dither";
 import { FOOTER_LINKS } from "@/constants/navigation";
-import { STUDIO_INFO } from "@/constants/studio";
+import {
+  INSTAGRAM_HREF,
+  STUDIO_INFO,
+  STUDIO_INFO_PT,
+  WHATSAPP_HREF,
+} from "@/constants/studio";
 import { DitherImage } from "@/features/dither-image";
 import { asset } from "@/utils/asset";
 import { cn } from "@/utils/cn";
 
 const LINK_POSITION = ["lg:left-886", "lg:left-1522"] as const;
+
+/** The contact links: a line draws in under them on hover or focus. */
+const UNDERLINE =
+  "relative after:absolute after:inset-x-0 after:-bottom-4 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-expo hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none";
+
+/** Out of the site (Instagram, WhatsApp): a new tab, the site stays open. */
+const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 type FooterProps = {
   /** `dark`: the shorter black footer of the Figma "all projects" page. */
@@ -107,12 +119,17 @@ export function LegacyFooter({ tone = "red" }: FooterProps) {
             >
               {STUDIO_INFO.since}
             </p>
-            <p
+            <a
               data-reveal
-              className="lg:absolute lg:top-500 lg:left-591 lg:w-146"
+              href={INSTAGRAM_HREF}
+              {...NEW_TAB}
+              className={cn(
+                "justify-self-start lg:absolute lg:top-500 lg:left-591",
+                UNDERLINE,
+              )}
             >
               {STUDIO_INFO.instagram}
-            </p>
+            </a>
             <p
               data-reveal
               className="lg:absolute lg:top-500 lg:left-886 lg:w-173"
@@ -122,23 +139,33 @@ export function LegacyFooter({ tone = "red" }: FooterProps) {
             <a
               data-reveal
               href={`mailto:${STUDIO_INFO.email}`}
-              className="relative after:absolute after:inset-x-0 after:-bottom-4 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-expo hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none lg:absolute lg:top-500 lg:left-1522 lg:w-130"
+              className={cn(
+                "lg:absolute lg:top-500 lg:left-1522 lg:w-130",
+                UNDERLINE,
+              )}
             >
               {emailUser}
               <br />@{emailDomain}
             </a>
-            <p
+            {/* Figma stacks the number in a 57px column; phones keep it on
+                one line. It opens the studio's WhatsApp. */}
+            <a
               data-reveal
-              className="lg:absolute lg:top-446 lg:left-1762 lg:w-57"
+              href={WHATSAPP_HREF}
+              {...NEW_TAB}
+              aria-label={`WhatsApp ${STUDIO_INFO_PT.phoneInline}`}
+              className={cn(
+                "justify-self-start lg:absolute lg:top-446 lg:left-1762 lg:w-57",
+                UNDERLINE,
+              )}
             >
-              {/* Figma stacks the number in a 57px column; phones keep it on one line. */}
               {STUDIO_INFO.phone.map((part, index) => (
                 <span key={index} className="lg:block">
                   {index > 0 && " "}
                   {part}
                 </span>
               ))}
-            </p>
+            </a>
           </div>
         </Reveal>
       </UnderReveal>

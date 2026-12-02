@@ -289,6 +289,9 @@
   --text-fim-sm--line-height: 1.2;
   --text-view-all: max(1rem, calc(var(--fluid) * 49.645));
   --text-view-all--line-height: 1.2;
+  /* Project name beside the cursor on "all projects" (Figma 3556:659). */
+  --text-project-caption: max(1.25rem, calc(var(--fluid) * 36.429));
+  --text-project-caption--line-height: normal;
   /*
    * Site 2.0 services ("Services", "Mobile - Services"): "Design de Produto"
    * and the "Como fazemos?" rows (the other services use `text-title`), and

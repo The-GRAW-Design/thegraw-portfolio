@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DotCursor } from "@/components/layout/dot-cursor";
 import { Header } from "@/components/layout/header";
 import { RotateNotice } from "@/components/layout/rotate-notice";
 import { SkipLink } from "@/components/layout/skip-link";
@@ -29,11 +30,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // No scrollbar anywhere on the site (asked on 2026-12-02): the page and
+    // every inner strip still scroll, by wheel, touch and keys.
     <html
       lang={SITE_CONFIG.locale}
-      className={`${sfPro.variable} ${seagram.variable} ${pirataOne.variable} ${googleSansFlex.variable}`}
+      className={`${sfPro.variable} ${seagram.variable} ${pirataOne.variable} ${googleSansFlex.variable} [scrollbar-width:none] **:[scrollbar-width:none] [&_*::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:hidden`}
     >
-      <body className="overflow-x-clip bg-white-graw font-sans text-black-graw antialiased">
+      {/* While the dot cursor is on, the system one is hidden everywhere. */}
+      <body className="overflow-x-clip bg-white-graw font-sans text-black-graw antialiased in-data-dot-cursor:cursor-none in-data-dot-cursor:**:cursor-none">
         <SmoothScrollProvider>
           <SkipLink />
           <Header />
@@ -41,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <PageTransition />
         </SmoothScrollProvider>
         <RotateNotice />
+        <DotCursor />
       </body>
     </html>
   );

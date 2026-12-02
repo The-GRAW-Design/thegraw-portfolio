@@ -4,16 +4,33 @@ import { HERO_REVEAL_SCROLL } from "@/features/hero-sword/utils/reveal";
 import { isOpeningPage, TransitionLink } from "@/features/page-transition";
 import { loopedScroll } from "@/features/scroll-loop";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import { HeaderLogo } from "@/components/layout/header-logo";
 import { HeaderTones } from "@/components/layout/header-tones";
 import { SiteMenu } from "@/components/layout/site-menu";
 import { ShuffleText } from "@/components/ui/shuffle-text";
 import { CONTACT_LINK } from "@/constants/navigation";
 import { DURATION, EASE, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { scrollToTop } from "@/lib/smooth-scroll-provider";
 import { cn } from "@/utils/cn";
 
 const HIDE_AFTER = 120;
+
+/** The page path without the trailing slash of the static export. */
+const normalize = (pathname: string) => pathname.replace(/(.)\/$/, "$1");
+const isHome = (pathname: string) => normalize(pathname) === "/";
+
+/**
+ * Pages with the first site's header (asked on 2026-12-02): the logo at the
+ * left, "Menu" at the right and no "contato".
+ */
+const LOGO_LEFT_PAGES: readonly string[] = ["/studio"];
 /** Height, in px, over which the two header tones blend at a section edge. */
 const BLEND = 10;
 const SHOWN = "none";
@@ -42,8 +59,21 @@ function createToneBlend(header: HTMLElement) {
     tone.style.setProperty("-webkit-mask-image", value);
   };
 
+  // A section inside a box that clips at its own top (the page rising over
+  // the home hero) only shows below that box's top.
+  const clips = sections.map((section) =>
+    section.closest<HTMLElement>("[data-reveal-clip]"),
+  );
+
   return () => {
-    const boxes = sections.map((section) => section.getBoundingClientRect());
+    const boxes = sections.map((section, index) => {
+      const box = section.getBoundingClientRect();
+      const clip = clips[index];
+      if (!clip) return box;
+      const top = Math.max(box.top, clip.getBoundingClientRect().top);
+      const bottom = Math.max(top, box.bottom);
+      return { top, bottom, height: bottom - top };
+    });
     // The section drawn on top at a height: the last one there in the page
     // (the cover over the sticky hero, a band inside its section).
     const themeAt = (y: number) => {
@@ -97,7 +127,24 @@ export function Header() {
   const menuOpenRef = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const logoLeft = LOGO_LEFT_PAGES.includes(normalize(pathname));
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  // On the home the logo takes the page back to its top (elsewhere it opens
+  // the home). Modified clicks keep the link's own behavior.
+  const onLogoClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      !isHome(pathname) ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    event.preventDefault();
+    scrollToTop();
+  };
 
   useEffect(() => {
     menuOpenRef.current = menuOpen;
@@ -243,30 +290,41 @@ export function Header() {
       <header
         ref={headerRef}
         inert={menuOpen}
-        className="pointer-events-none fixed inset-x-0 top-0 z-40 pt-24 pl-14 lg:pt-30 lg:pr-37 lg:pl-36"
+        className={cn(
+          "pointer-events-none fixed inset-x-0 top-0 z-40 pt-24 pl-14 lg:pt-30 lg:pr-37 lg:pl-36",
+          logoLeft && "lg:pt-29 lg:pr-46 lg:pl-50",
+        )}
       >
         {/* Figma HOTBAR: "contato", the logo in the middle and "Menu"; phones
-            keep the logo and "Menu" only. Each item holds both variants. */}
+            keep the logo and "Menu" only. Each item holds both variants.
+            The studio keeps the first site's header: the logo at the left
+            and "Menu", no "contato". */}
         <div
           data-header-row
-          className="invisible flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]"
+          className={cn(
+            "invisible flex items-center justify-between",
+            !logoLeft && "lg:grid lg:grid-cols-[1fr_auto_1fr]",
+          )}
         >
-          <a
-            href={CONTACT_LINK.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-header-item
-            className="group pointer-events-auto hidden h-45 w-129 items-center justify-center text-nav transition-[scale] duration-300 ease-power3 active:scale-95 lg:flex lg:justify-self-start"
-          >
-            <HeaderTones>
-              {() => <ShuffleText>{CONTACT_LINK.label}</ShuffleText>}
-            </HeaderTones>
-          </a>
+          {!logoLeft && (
+            <a
+              href={CONTACT_LINK.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-header-item
+              className="group pointer-events-auto hidden h-45 w-129 items-center justify-center text-nav transition-[scale] duration-300 ease-power3 active:scale-95 lg:flex lg:justify-self-start"
+            >
+              <HeaderTones>
+                {() => <ShuffleText>{CONTACT_LINK.label}</ShuffleText>}
+              </HeaderTones>
+            </a>
+          )}
           <TransitionLink
             href="/"
             data-header-item
             aria-label="The Graw, página inicial"
             className="pointer-events-auto block"
+            onClick={onLogoClick}
           >
             <HeaderTones>{(tone) => <HeaderLogo tone={tone} />}</HeaderTones>
           </TransitionLink>

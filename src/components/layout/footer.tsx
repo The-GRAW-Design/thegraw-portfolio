@@ -6,14 +6,27 @@ import { ShuffleText } from "@/components/ui/shuffle-text";
 import { UnderReveal } from "@/components/ui/under-reveal";
 import { FOOTER_GRAW_DITHER } from "@/constants/dither";
 import { FOOTER_LINKS_PT } from "@/constants/navigation";
-import { STUDIO_INFO, STUDIO_INFO_PT } from "@/constants/studio";
+import {
+  INSTAGRAM_HREF,
+  STUDIO_INFO,
+  STUDIO_INFO_PT,
+  WHATSAPP_HREF,
+} from "@/constants/studio";
 import { DitherImage } from "@/features/dither-image";
 import { asset } from "@/utils/asset";
+import { cn } from "@/utils/cn";
 
 const LINK_CLASS = [
   "lg:left-886 lg:text-footer-link",
   "lg:left-1522 lg:text-footer-studio",
 ] as const;
+
+/** The contact links: a line draws in under them on hover or focus. */
+const UNDERLINE =
+  "after:absolute after:inset-x-0 after:-bottom-4 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-expo hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none";
+
+/** Out of the site (Instagram, WhatsApp): a new tab, the site stays open. */
+const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 /**
  * Site 2.0 footer (Figma home "Footer", 1920×608; "Footer mobile", 393×612):
@@ -71,10 +84,17 @@ export function Footer() {
           >
             {STUDIO_INFO.since}
           </p>
-          {/* Phones: the number on one line; desktop stacks it in a 57px column. */}
-          <p
+          {/* Phones: the number on one line; desktop stacks it in a 57px
+              column. It opens the studio's WhatsApp. */}
+          <a
             data-reveal
-            className="absolute top-189 left-228 text-small-sm lg:top-446 lg:left-1762 lg:w-57 lg:text-small"
+            href={WHATSAPP_HREF}
+            {...NEW_TAB}
+            aria-label={`WhatsApp ${STUDIO_INFO_PT.phoneInline}`}
+            className={cn(
+              "absolute top-189 left-228 text-small-sm lg:top-446 lg:left-1762 lg:w-57 lg:text-small",
+              UNDERLINE,
+            )}
           >
             <span className="lg:hidden">{STUDIO_INFO_PT.phoneInline}</span>
             {STUDIO_INFO.phone.map((part, index) => (
@@ -82,17 +102,25 @@ export function Footer() {
                 {part}
               </span>
             ))}
-          </p>
-          <p
+          </a>
+          <a
             data-reveal
-            className="absolute top-242 left-14 text-small-sm lg:top-500 lg:left-591 lg:w-146 lg:text-small"
+            href={INSTAGRAM_HREF}
+            {...NEW_TAB}
+            className={cn(
+              "absolute top-242 left-14 text-small-sm lg:top-500 lg:left-591 lg:text-small",
+              UNDERLINE,
+            )}
           >
             {STUDIO_INFO.instagram}
-          </p>
+          </a>
           <a
             data-reveal
             href={`mailto:${STUDIO_INFO.email}`}
-            className="absolute top-281 left-14 text-small-sm after:absolute after:inset-x-0 after:-bottom-4 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-expo hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none lg:top-500 lg:left-1522 lg:w-130 lg:text-small"
+            className={cn(
+              "absolute top-281 left-14 text-small-sm lg:top-500 lg:left-1522 lg:w-130 lg:text-small",
+              UNDERLINE,
+            )}
           >
             {emailUser}
             <br className="max-lg:hidden" />@{emailDomain}

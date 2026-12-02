@@ -22,6 +22,12 @@ type TiltedCardProps = {
   depth?: number;
   /** Strength of the shadow under the lifted card (0–1). */
   shadow?: number;
+  /**
+   * A plate behind the card, the card's size (e.g. its color), held still
+   * where the card rests: hidden at rest, it shows past the edges that sink
+   * as the card tilts.
+   */
+  plateClassName?: string;
   className?: string;
 };
 
@@ -82,6 +88,7 @@ export function TiltedCard({
   parallax = 1,
   depth = -24,
   shadow = 0.5,
+  plateClassName,
   className,
 }: TiltedCardProps) {
   const figureRef = useRef<HTMLElement>(null);
@@ -308,6 +315,12 @@ export function TiltedCard({
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-black opacity-0 blur-[calc(var(--spacing)*20)] will-change-[transform,opacity]"
       />
+      {plateClassName && (
+        <div
+          aria-hidden
+          className={cn("pointer-events-none absolute inset-0", plateClassName)}
+        />
+      )}
       <div
         ref={bodyRef}
         className="relative size-full will-change-transform transform-3d"
@@ -330,7 +343,7 @@ export function TiltedCard({
         <figcaption
           ref={captionRef}
           aria-hidden
-          className="pointer-events-none absolute top-0 left-0 z-3 mt-16 ml-14 origin-top-left bg-white-graw px-12 py-8 font-flex text-index whitespace-nowrap text-black-graw uppercase opacity-0 will-change-[transform,opacity]"
+          className="pointer-events-none absolute top-0 left-0 z-3 mt-16 ml-14 origin-top-left bg-red-graw p-8 font-gothic text-project-caption whitespace-nowrap text-white opacity-0 will-change-[transform,opacity]"
         >
           {caption}
         </figcaption>
