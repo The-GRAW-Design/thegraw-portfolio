@@ -34,7 +34,9 @@ const DitherFallback = dynamic(
 export function DitherImage({
   src,
   video,
+  videoAv1,
   palette,
+  rampSource = false,
   alt,
   pixelSize = 1,
   opacity = 1,
@@ -58,6 +60,7 @@ export function DitherImage({
   const options = {
     src,
     palette,
+    rampSource,
     pixelSize,
     opacity,
     offset,
@@ -83,6 +86,7 @@ export function DitherImage({
         <DitherCanvas
           {...options}
           video={video}
+          videoAv1={videoAv1}
           animation={animation}
           disturbance={disturbance}
           coveredBy={coveredBy}

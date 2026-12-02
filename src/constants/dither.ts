@@ -189,9 +189,25 @@ export const STUDIO_PURPOSE_DITHER: DitherPreset = {
   mobileFrame: { ...STUDIO_PANEL_MOBILE, height: 1.14554 },
 };
 
+/**
+ * The client's videos of the studio panels (asked on 2026-12-02), made from
+ * the rendered panels and upscaled to 2560×1440 (Real-ESRGAN): already in
+ * the palette's colors, so the effect reads their place on the ramp back
+ * from their color (`rampSource`) and adds its pixels (scatter, motion) as
+ * it did on the images. The still is the video's first frame.
+ */
+const studioVideo = (name: string) => ({
+  src: asset(`/images/studio/${name}-video-poster.webp`),
+  video: asset(`/videos/studio-${name}.mp4`),
+  videoAv1: asset(`/videos/studio-${name}-av1.mp4`),
+  rampSource: true,
+  frame: COVER_FRAME,
+  mobileFrame: COVER_FRAME,
+});
+
 /** Pilares: the crows mapped #151515 → RED GRAW (56.25%) → #1f1f1f. */
 export const STUDIO_PILLARS_DITHER: DitherPreset = {
-  src: asset("/images/studio/pillars.webp"),
+  ...studioVideo("pillars"),
   palette: [
     { token: "soot", position: 0 },
     { token: "red-graw", position: 0.5625 },
@@ -202,13 +218,11 @@ export const STUDIO_PILLARS_DITHER: DitherPreset = {
   scatter: 0.382,
   mobileScatter: 0.174,
   quantize: "none",
-  frame: COVER_FRAME,
-  mobileFrame: STUDIO_PANEL_MOBILE,
 };
 
 /** Fundamentos: the rider mapped #060606 → #2c2c2c → #999999, no offset. */
 export const STUDIO_FOUNDATIONS_DITHER: DitherPreset = {
-  src: asset("/images/studio/foundations.webp"),
+  ...studioVideo("foundations"),
   palette: [
     { token: "abyss", position: 0 },
     { token: "slate", position: 0.5 },
@@ -218,9 +232,6 @@ export const STUDIO_FOUNDATIONS_DITHER: DitherPreset = {
   scatter: 0.3,
   mobileScatter: 0.079,
   quantize: "none",
-  // 2954×1378 at (-803.5, -250) in the 1920×1069 frame.
-  frame: { x: -0.4185, y: -0.234, width: 1.5385, height: 1.2894 },
-  mobileFrame: STUDIO_PANEL_MOBILE,
 };
 
 /**
