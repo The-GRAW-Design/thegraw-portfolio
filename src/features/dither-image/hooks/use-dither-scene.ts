@@ -76,6 +76,8 @@ type DitherSceneOptions = {
   opacity: number;
   offset: number;
   scatter: number;
+  /** Share of the scatter allowed to brighten a cell. */
+  scatterLift: number;
   quantize: DitherQuantize;
   levels: number;
   /** Figma "Dither" brightness (%) and contrast. */
@@ -133,6 +135,7 @@ export function useDitherScene(
     opacity,
     offset,
     scatter,
+    scatterLift,
     quantize,
     levels,
     brightness,
@@ -227,6 +230,7 @@ export function useDitherScene(
         uSubsamples: { value: 1 },
         uOffset: { value: offset },
         uScatter: { value: scatter },
+        uScatterLift: { value: scatterLift },
         uSeed: { value: 0 },
         uPhase: { value: new THREE.Vector2() },
         uQuantize: { value: QUANTIZE_MODE[quantize] },
@@ -508,6 +512,7 @@ export function useDitherScene(
     opacity,
     offset,
     scatter,
+    scatterLift,
     quantize,
     levels,
     brightness,

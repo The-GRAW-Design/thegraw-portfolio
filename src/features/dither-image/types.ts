@@ -79,6 +79,12 @@ export type DitherImageProps = {
   offset?: number;
   /** Random per-cell offset amplitude, as in Figma (0.5 = 50%). */
   scatter?: number;
+  /**
+   * Share of the scatter allowed to brighten a cell (1: all of it, as in
+   * Figma). Lower, the grain mostly darkens: dark specks on the bright
+   * parts, fewer bright specks on the dark ones.
+   */
+  scatterLift?: number;
   /** Scatter below the `lg` breakpoint, when the mobile frame sets its own; defaults to `scatter`. */
   mobileScatter?: number;
   quantize?: DitherQuantize;

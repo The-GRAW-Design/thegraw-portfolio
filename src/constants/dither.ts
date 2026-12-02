@@ -215,10 +215,12 @@ export const STUDIO_PILLARS_DITHER: DitherPreset = {
   ],
   pixelSize: 1,
   offset: -0.15,
-  // The video already carries the image's grain: the full Figma scatter
-  // (0.382) on top of it covered the drawing in red pixels (2026-12-02).
-  scatter: 0.12,
-  mobileScatter: 0.06,
+  // Figma's scatter, but on the video it lit too many red specks on the
+  // dark parts (asked on 2026-12-02): only a third of it may brighten a
+  // cell, the dark specks on the red stay as strong.
+  scatter: 0.382,
+  scatterLift: 0.35,
+  mobileScatter: 0.174,
   quantize: "none",
 };
 

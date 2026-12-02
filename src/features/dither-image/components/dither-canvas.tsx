@@ -21,6 +21,7 @@ type DitherCanvasProps = {
   opacity: number;
   offset: number;
   scatter: number;
+  scatterLift: number;
   quantize: DitherQuantize;
   levels: number;
   brightness: number;
