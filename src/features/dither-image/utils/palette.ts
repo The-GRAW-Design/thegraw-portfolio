@@ -90,3 +90,22 @@ export function gradientMap(palette: ResolvedPalette, t: number): RGB {
   }
   return colors[colors.length - 1];
 }
+
+/**
+ * A cell's color: its place on the ramp moved by its scatter, of which only
+ * `lift` may brighten it. Mirrors the scatter in the bake shader.
+ */
+export function scatterColor(
+  palette: ResolvedPalette,
+  position: number,
+  scatter: number,
+  lift: number,
+): RGB {
+  const at = (t: number) => gradientMap(palette, Math.min(1, Math.max(0, t)));
+  const moved = at(position + scatter);
+  if (lift >= 1) return moved;
+  const luma = ([r, g, b]: RGB) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luma(moved) > luma(at(position))
+    ? at(position + scatter * lift)
+    : moved;
+}

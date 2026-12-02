@@ -33,6 +33,7 @@ export const DITHER_BAKE_FRAGMENT_SHADER = /* glsl */ `
   uniform float uSubsamples;
   uniform float uOffset;
   uniform float uScatter;
+  uniform float uScatterLift;
   uniform float uSeed;
   uniform vec2 uPhase;
   uniform int uQuantize;
@@ -113,9 +114,18 @@ export const DITHER_BAKE_FRAGMENT_SHADER = /* glsl */ `
     vec3 source = texture2D(uImage, clamp(frameUv((cell + 0.5) * sampleCell / uResolution), 0.0, 1.0)).rgb;
     float scatter = (hash(cell + uSeed * 37.0) - 0.5) * uScatter;
     float ramp = uRampSource == 1 ? rampPosition(source) : figmaLuma(source) - uOffset;
-    vec3 color = uStopCount > 0
-      ? gradientMap(clamp(ramp + scatter, 0.0, 1.0))
-      : source;
+    vec3 color = source;
+    if (uStopCount > 0) {
+      color = gradientMap(clamp(ramp + scatter, 0.0, 1.0));
+      // Only part of the scatter may brighten the cell (uScatterLift).
+      if (uScatterLift < 1.0) {
+        vec3 luma = vec3(0.2126, 0.7152, 0.0722);
+        vec3 base = gradientMap(clamp(ramp, 0.0, 1.0));
+        if (dot(color, luma) > dot(base, luma)) {
+          color = gradientMap(clamp(ramp + scatter * uScatterLift, 0.0, 1.0));
+        }
+      }
+    }
 
     float steps = uLevels - 1.0;
     if (uQuantize != 0) {

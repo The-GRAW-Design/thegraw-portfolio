@@ -19,9 +19,9 @@ import {
 import { containerToImageUv } from "@/features/dither-image/utils/frame";
 import { hash2d } from "@/features/dither-image/utils/hash";
 import {
-  gradientMap,
   rampPosition,
   resolvePalette,
+  scatterColor,
 } from "@/features/dither-image/utils/palette";
 
 type DitherFallbackProps = {
@@ -32,6 +32,7 @@ type DitherFallbackProps = {
   opacity: number;
   offset: number;
   scatter: number;
+  scatterLift: number;
   quantize: DitherQuantize;
   levels: number;
   brightness: number;
@@ -53,6 +54,7 @@ export function DitherFallback({
   opacity,
   offset,
   scatter,
+  scatterLift,
   quantize,
   levels,
   brightness,
@@ -120,18 +122,13 @@ export function DitherFallback({
             source.data[index + 2] / 255,
           ] as const;
           const mapped = resolved
-            ? gradientMap(
+            ? scatterColor(
                 resolved,
-                Math.min(
-                  1,
-                  Math.max(
-                    0,
-                    (rampSource
-                      ? rampPosition(resolved, rgb)
-                      : figmaLuma(...rgb) - offset) +
-                      (hash2d(cellX, cellY) - 0.5) * scatter,
-                  ),
-                ),
+                rampSource
+                  ? rampPosition(resolved, rgb)
+                  : figmaLuma(...rgb) - offset,
+                (hash2d(cellX, cellY) - 0.5) * scatter,
+                scatterLift,
               )
             : rgb;
           const sum = [0, 0, 0];
@@ -209,6 +206,7 @@ export function DitherFallback({
     opacity,
     offset,
     scatter,
+    scatterLift,
     quantize,
     levels,
     brightness,
