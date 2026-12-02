@@ -59,8 +59,21 @@ function createToneBlend(header: HTMLElement) {
     tone.style.setProperty("-webkit-mask-image", value);
   };
 
+  // A section inside a box that clips at its own top (the page rising over
+  // the home hero) only shows below that box's top.
+  const clips = sections.map((section) =>
+    section.closest<HTMLElement>("[data-reveal-clip]"),
+  );
+
   return () => {
-    const boxes = sections.map((section) => section.getBoundingClientRect());
+    const boxes = sections.map((section, index) => {
+      const box = section.getBoundingClientRect();
+      const clip = clips[index];
+      if (!clip) return box;
+      const top = Math.max(box.top, clip.getBoundingClientRect().top);
+      const bottom = Math.max(top, box.bottom);
+      return { top, bottom, height: bottom - top };
+    });
     // The section drawn on top at a height: the last one there in the page
     // (the cover over the sticky hero, a band inside its section).
     const themeAt = (y: number) => {
