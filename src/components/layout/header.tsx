@@ -4,16 +4,27 @@ import { HERO_REVEAL_SCROLL } from "@/features/hero-sword/utils/reveal";
 import { isOpeningPage, TransitionLink } from "@/features/page-transition";
 import { loopedScroll } from "@/features/scroll-loop";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import { HeaderLogo } from "@/components/layout/header-logo";
 import { HeaderTones } from "@/components/layout/header-tones";
 import { SiteMenu } from "@/components/layout/site-menu";
 import { ShuffleText } from "@/components/ui/shuffle-text";
 import { CONTACT_LINK } from "@/constants/navigation";
 import { DURATION, EASE, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { scrollToTop } from "@/lib/smooth-scroll-provider";
 import { cn } from "@/utils/cn";
 
 const HIDE_AFTER = 120;
+
+/** The page path without the trailing slash of the static export. */
+const normalize = (pathname: string) => pathname.replace(/(.)\/$/, "$1");
+const isHome = (pathname: string) => normalize(pathname) === "/";
 /** Height, in px, over which the two header tones blend at a section edge. */
 const BLEND = 10;
 const SHOWN = "none";
@@ -98,6 +109,22 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  // On the home the logo takes the page back to its top (elsewhere it opens
+  // the home). Modified clicks keep the link's own behavior.
+  const onLogoClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      !isHome(pathname) ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    event.preventDefault();
+    scrollToTop();
+  };
 
   useEffect(() => {
     menuOpenRef.current = menuOpen;
@@ -267,6 +294,7 @@ export function Header() {
             data-header-item
             aria-label="The Graw, página inicial"
             className="pointer-events-auto block"
+            onClick={onLogoClick}
           >
             <HeaderTones>{(tone) => <HeaderLogo tone={tone} />}</HeaderTones>
           </TransitionLink>

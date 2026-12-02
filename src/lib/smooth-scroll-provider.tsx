@@ -25,6 +25,57 @@ export function getLenis() {
   return lenisInstance;
 }
 
+/** Seconds the trip back to the top takes: longer from further down. */
+const TOP_DURATION = { min: 0.9, max: 1.8, perScreen: 0.2 } as const;
+const topEase = gsap.parseEase("power2.inOut");
+/** A trip back to the top is under way (see `scrollToTop`). */
+let jumping = false;
+/** Counts the trips, so an old one's end never clears a newer one. */
+let trips = 0;
+
+/**
+ * True while `scrollToTop` runs: the parts that hold the page on their
+ * panels (`usePanelLock`) let it go by instead of catching it.
+ */
+export function isScrollJumping() {
+  return jumping;
+}
+
+/**
+ * Takes the page back to its top, smoothly (at once with reduced motion),
+ * through any panel lock on the way. The user's scroll waits for it.
+ */
+export function scrollToTop() {
+  const lenis = getLenis();
+  if (!lenis) {
+    window.scrollTo(0, 0);
+    return;
+  }
+  const screens = lenis.animatedScroll / window.innerHeight;
+  const duration = gsap.utils.clamp(
+    TOP_DURATION.min,
+    TOP_DURATION.max,
+    TOP_DURATION.min + screens * TOP_DURATION.perScreen,
+  );
+  jumping = true;
+  const trip = ++trips;
+  const done = () => {
+    if (trip === trips) jumping = false;
+  };
+  // A panel lock may have stopped the scroll: on again before the trip
+  // (starting it later would cut the trip short).
+  lenis.start();
+  lenis.scrollTo(0, {
+    duration,
+    easing: topEase,
+    lock: true,
+    force: true,
+    onComplete: done,
+  });
+  // In case the trip is cut short and never completes.
+  gsap.delayedCall(duration + 0.5, done);
+}
+
 /**
  * Lets a page scroll without end, downward: Lenis wraps its scroll at the
  * page limit (`infinite`), and touch goes through Lenis too, since a native
