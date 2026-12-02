@@ -23,18 +23,13 @@ type TiltedCardProps = {
   /** Strength of the shadow under the lifted card (0–1). */
   shadow?: number;
   /**
-   * A plate behind the card, the card's size (e.g. its color): hidden at
-   * rest, it shows past the edge that sinks as the card tilts.
+   * A plate behind the card, the card's size (e.g. its color), held still
+   * where the card rests: hidden at rest, it shows past the edges that sink
+   * as the card tilts.
    */
   plateClassName?: string;
   className?: string;
 };
-
-/**
- * How far the plate slides toward the sinking edge at full tilt, in design
- * px: the card's own tilt barely uncovers it, the card being lifted.
- */
-const PLATE_REACH = 40;
 
 type Springs = Record<string, number>;
 
@@ -99,7 +94,6 @@ export function TiltedCard({
   const figureRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
-  const plateRef = useRef<HTMLDivElement>(null);
   const captionRef = useRef<HTMLElement>(null);
   const settings = {
     amplitude: clamp(rotateAmplitude, 0, 60),
@@ -185,16 +179,6 @@ export function TiltedCard({
         // In design px, so the shadow keeps its reach on 2K and 4K.
         shade.style.transform = `translate3d(calc(${offsetX.toFixed(2)} * var(--spacing)), calc(${offsetY.toFixed(2)} * var(--spacing)), 0) scale(${spread.toFixed(4)})`;
         shade.style.opacity = (s.shadow * (0.6 + 0.4 * state.lift)).toFixed(3);
-      }
-
-      // The plate slides toward the edge the cursor presses down (that edge
-      // sinks), so it shows past it; centred, the card covers it.
-      const plate = plateRef.current;
-      if (plate) {
-        const reach = amplitude > 0 ? PLATE_REACH / amplitude : 0;
-        const x = state.ry * reach;
-        const y = -state.rx * reach;
-        plate.style.transform = `translate3d(calc(${x.toFixed(2)} * var(--spacing)), calc(${y.toFixed(2)} * var(--spacing)), 0)`;
       }
 
       const label = captionRef.current;
@@ -333,12 +317,8 @@ export function TiltedCard({
       />
       {plateClassName && (
         <div
-          ref={plateRef}
           aria-hidden
-          className={cn(
-            "pointer-events-none absolute inset-0 will-change-transform",
-            plateClassName,
-          )}
+          className={cn("pointer-events-none absolute inset-0", plateClassName)}
         />
       )}
       <div
