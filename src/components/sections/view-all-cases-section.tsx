@@ -75,7 +75,7 @@ export function ViewAllCasesSection({ className }: { className?: string }) {
           alt=""
           width={640}
           height={360}
-          className="absolute -top-629 -left-262 h-1345 w-2390 max-w-none blur-band transition-transform duration-1000 ease-power3 group-hover:scale-110"
+          className="absolute -top-629 -left-262 h-1345 w-2390 max-w-none transition-transform duration-1000 ease-power3 will-change-transform group-hover:scale-110"
         />
         <span
           aria-hidden

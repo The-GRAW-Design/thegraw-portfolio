@@ -29,7 +29,9 @@ export const HOME_PAGE = {
     copy: "Queremos entender os detalhes do seu próximo projeto! Será um prazer co-criar com o seu time.",
     cta: "Solicite sua proposta",
   },
-  viewAllImage: asset("/images/home/view-all-band.webp"),
+  // Blurred in the file (Figma 78.65px at this size): a CSS blur on this
+  // growing picture was redrawn every frame of the hover.
+  viewAllImage: asset("/images/home/view-all-band-blurred.webp"),
 } as const;
 
 export const NOT_FOUND_PAGE = {
