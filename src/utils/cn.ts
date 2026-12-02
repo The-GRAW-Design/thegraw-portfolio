@@ -93,6 +93,7 @@ const twMerge = extendTailwindMerge({
         "fim",
         "fim-sm",
         "view-all",
+        "project-caption",
         "service",
         "service-sm",
         "title-sm",
