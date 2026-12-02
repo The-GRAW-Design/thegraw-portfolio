@@ -75,7 +75,6 @@
   --blur-fade: 13.05px;
   --blur-veil: 20.8px;
   --blur-menu: 64px;
-  --blur-band: 78.65px;
 
   /* GSAP easings as CSS curves for transitions */
   --ease-power3: cubic-bezier(0.215, 0.61, 0.355, 1);
