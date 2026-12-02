@@ -215,8 +215,10 @@ export const STUDIO_PILLARS_DITHER: DitherPreset = {
   ],
   pixelSize: 1,
   offset: -0.15,
-  scatter: 0.382,
-  mobileScatter: 0.174,
+  // The video already carries the image's grain: the full Figma scatter
+  // (0.382) on top of it covered the drawing in red pixels (2026-12-02).
+  scatter: 0.12,
+  mobileScatter: 0.06,
   quantize: "none",
 };
 
