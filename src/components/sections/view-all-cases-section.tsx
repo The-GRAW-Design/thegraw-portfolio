@@ -5,12 +5,12 @@ import { HOME_PAGE } from "@/constants/pages";
 import { cn } from "@/utils/cn";
 
 /**
- * Each letter rolls on its own, one after the other from left to right (like
- * the letters of "Solicite sua proposta"), `--i` steps apart; slower than a
- * plain hover (asked on 2026-11-29), on an even ease so the growing reads.
+ * Each letter rolls on its own, one after the other from left to right, as
+ * quick as the letters of "Solicite sua proposta" (`ShuffleText`: 0.4s each,
+ * 22ms apart; asked on 2026-12-02), `--i` steps apart.
  */
 const ROLL =
-  "inline-block transition-[transform,translate,scale,rotate,opacity] duration-700 ease-power3 [transition-delay:calc(var(--i)*30ms)] motion-reduce:transition-none";
+  "inline-block transition-[transform,translate,scale,rotate,opacity] duration-400 ease-power3 [transition-delay:calc(var(--i)*22ms)] motion-reduce:transition-none";
 
 /** The small letters roll up and away… */
 const ROLL_OUT =
