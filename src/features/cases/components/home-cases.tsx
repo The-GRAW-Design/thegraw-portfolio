@@ -26,9 +26,9 @@ import {
 import { openCaseTransition } from "@/features/cases/utils/open-case-transition";
 import { useDeviceTilt } from "@/hooks/use-device-tilt";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { usePanelLock } from "@/hooks/use-panel-lock";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { getLenis } from "@/lib/smooth-scroll-provider";
+import { gsap, useGSAP } from "@/lib/gsap";
 import type { Project, ProjectCollage } from "@/types/project";
 import { cn } from "@/utils/cn";
 import { DESKTOP_QUERY } from "@/constants/breakpoints";
@@ -39,18 +39,22 @@ const CASES = HOME_PAGE.cases
   .map((slug) => findProject(slug))
   .filter((project): project is CaseWithCollage => Boolean(project?.collage));
 
-/** Scroll per case, in viewport heights, while the section is pinned. */
-const SCROLL_PER_CASE = 0.85;
 /** Share of the eased distance covered per 60fps frame. */
 const FOLLOW = 0.16;
+/** …and while a finger drags the cases sideways (phones). */
+const DRAG_FOLLOW = 0.45;
+/** Seconds a step holds the next one off (desktop): the case settles. */
+const STEP_HOLD = 0.55;
 /** Distance between stacked cases, in stage heights (desktop). */
 const STACK_GAP = 0.92;
 /** Phones: distance between cases side by side, in stage widths. */
 const SIDE_GAP = 1;
 /** Phones: shortest sideways swipe (px) that steps to another case. */
 const SWIPE_MIN = 40;
-/** Seconds the page takes to scroll to the case a swipe asks for. */
-const SWIPE_DURATION = 0.9;
+/** Phones: travel (px) before a touch is taken as sideways or vertical. */
+const AXIS_SLOP = 8;
+/** Phones: how much of a drag past the first or last case still moves. */
+const EDGE_GIVE = 0.3;
 /** How much a case shrinks while it is away from the center. */
 const AWAY_SCALE = 0.06;
 /**
@@ -66,14 +70,16 @@ const pad = (value: number) => String(value).padStart(2, "0");
 
 /**
  * Figma home "Cases" (1920×1080; phones "iPhone 16 - 2"): the collages of
- * the cases page, one at a time, stepped through by the scroll while the
- * section stays pinned. The pieces float and follow the cursor, each at its
- * depth, and the hovered one pops; none of them backs away from the cursor
- * (as they do on the cases page). On phones they follow the tilt (left tilts
- * move them left). Phones use the portrait collage and keep the "Ver todos"
- * band at the bottom of the same screen, and their cases come in sideways:
- * the scroll slides them across, and a sideways swipe steps to the next or
- * previous one (it scrolls the page to that case).
+ * the cases page, one at a time. On desktop the page locks on them like the
+ * studio's purpose/pillars/foundations (`usePanelLock`, asked on
+ * 2026-12-02): each scroll gesture or arrow key steps to the next case, and
+ * past the last one (or before the first) the page scrolls on. The pieces
+ * float and follow the cursor, each at its depth, and the hovered one pops;
+ * none of them backs away from the cursor (as they do on the cases page).
+ * Phones use the portrait collage and keep the "Ver todos" band at the
+ * bottom of the same screen; the page scrolls straight past them, and the
+ * cases slide sideways under a finger: a sideways swipe steps to the next or
+ * previous one. There the pieces follow the tilt (left tilts move them left).
  */
 type HomeCasesProps = {
   /** Phones: the "Ver todos" band, kept at the bottom of the pinned screen. */
@@ -131,31 +137,22 @@ export function HomeCases({ band }: HomeCasesProps) {
     });
   };
 
-  // The pin, made once: remade later (when the media queries settle after
-  // hydration), its spacer would push down the triggers further down the
-  // page (the contact reveals, the footer coming out from under it) after
-  // they had measured, and they would play off screen. Measured first.
-  const pinRef = useRef<ScrollTrigger | null>(null);
-  useGSAP(
-    () => {
-      const section = sectionRef.current;
-      if (!section || count === 0) return;
-      const pin = ScrollTrigger.create({
-        trigger: section,
-        pin: true,
-        start: "top top",
-        end: () => `+=${(count - 1) * window.innerHeight * SCROLL_PER_CASE}`,
-        invalidateOnRefresh: true,
-        refreshPriority: 1,
-      });
-      pinRef.current = pin;
-      return () => {
-        pinRef.current = null;
-        pin.kill();
-      };
-    },
-    { dependencies: [count], revertOnUpdate: true },
-  );
+  /** The case the stack eases to. */
+  const targetRef = useRef(0);
+  /** Phones: how far a finger has dragged the cases, in stage widths. */
+  const dragRef = useRef<number | null>(null);
+
+  // Desktop: one case per scroll gesture, the page held on them.
+  usePanelLock(sectionRef, {
+    count,
+    query: DESKTOP_QUERY,
+    setup: () => ({
+      move: (to, _from, done) => {
+        targetRef.current = to;
+        gsap.delayedCall(STEP_HOLD, done);
+      },
+    }),
+  });
 
   useGSAP(
     () => {
@@ -182,12 +179,16 @@ export function HomeCases({ band }: HomeCasesProps) {
       const strength = desktop ? PARALLAX.desktop : PARALLAX.phone;
 
       const tick = (time: number, deltaTime: number) => {
-        // One case per stretch of scroll: the stack eases to the nearest.
-        const target = Math.round(
-          (pinRef.current?.progress ?? 0) * (count - 1),
-        );
+        // The stack eases to its case, or follows a finger dragging it
+        // (giving way less past the ends).
+        const drag = dragRef.current;
+        let target = targetRef.current - (drag ?? 0);
+        if (target < 0) target *= EDGE_GIVE;
+        else if (target > count - 1)
+          target = count - 1 + (target - (count - 1)) * EDGE_GIVE;
         const frames = deltaTime / (1000 / 60);
-        const follow = reducedMotion ? 1 : 1 - Math.pow(1 - FOLLOW, frames);
+        const ease = drag === null ? FOLLOW : DRAG_FOLLOW;
+        const follow = reducedMotion ? 1 : 1 - Math.pow(1 - ease, frames);
         position += (target - position) * follow;
         if (Math.abs(target - position) < 0.0005) position = target;
 
@@ -250,34 +251,43 @@ export function HomeCases({ band }: HomeCasesProps) {
         }
       };
 
-      // Phones: a sideways swipe scrolls the page to the next (or previous)
-      // case's stretch of the pin; a vertical one scrolls as usual.
-      let swipe: { x: number; y: number } | null = null;
+      // Phones: a sideways swipe drags the cases along and steps to the
+      // next (or previous) one; a vertical one scrolls the page past them.
+      let swipe: { x: number; y: number; axis: "x" | "y" | null } | null = null;
       const onTouchStart = (event: TouchEvent) => {
         const touch = event.touches[0];
         swipe =
-          event.touches.length === 1 && touch
-            ? { x: touch.clientX, y: touch.clientY }
+          !desktop && event.touches.length === 1 && touch
+            ? { x: touch.clientX, y: touch.clientY, axis: null }
             : null;
+      };
+      const onTouchMove = (event: TouchEvent) => {
+        const touch = event.touches[0];
+        if (!swipe || !touch) return;
+        const dx = touch.clientX - swipe.x;
+        const dy = touch.clientY - swipe.y;
+        if (!swipe.axis && Math.hypot(dx, dy) > AXIS_SLOP)
+          swipe.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+        if (swipe.axis === "x" && count > 1)
+          dragRef.current = dx / Math.max(1, stage.clientWidth);
       };
       const onTouchEnd = (event: TouchEvent) => {
         const from = swipe;
         swipe = null;
+        dragRef.current = null;
         const touch = event.changedTouches[0];
-        const pin = pinRef.current;
-        if (desktop || !from || !touch || !pin || count < 2) return;
+        if (!from || from.axis !== "x" || !touch || count < 2) return;
         const dx = touch.clientX - from.x;
-        const dy = touch.clientY - from.y;
-        if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * 1.2)
-          return;
-        const now = Math.round(pin.progress * (count - 1));
-        const next = gsap.utils.clamp(0, count - 1, now + (dx < 0 ? 1 : -1));
-        if (next === now) return;
-        const goal = pin.start + ((pin.end - pin.start) * next) / (count - 1);
-        const lenis = getLenis();
-        if (lenis && !reducedMotion)
-          lenis.scrollTo(goal, { duration: SWIPE_DURATION });
-        else window.scrollTo({ top: goal });
+        if (Math.abs(dx) < SWIPE_MIN) return;
+        targetRef.current = gsap.utils.clamp(
+          0,
+          count - 1,
+          targetRef.current + (dx < 0 ? 1 : -1),
+        );
+      };
+      const onTouchCancel = () => {
+        swipe = null;
+        dragRef.current = null;
       };
 
       // Runs only while the section is on screen.
@@ -289,14 +299,18 @@ export function HomeCases({ band }: HomeCasesProps) {
       stage.addEventListener("pointermove", onPointerMove);
       stage.addEventListener("pointerleave", onPointerLeave);
       stage.addEventListener("touchstart", onTouchStart, { passive: true });
+      stage.addEventListener("touchmove", onTouchMove, { passive: true });
       stage.addEventListener("touchend", onTouchEnd, { passive: true });
+      stage.addEventListener("touchcancel", onTouchCancel, { passive: true });
       return () => {
         observer.disconnect();
         gsap.ticker.remove(tick);
         stage.removeEventListener("pointermove", onPointerMove);
         stage.removeEventListener("pointerleave", onPointerLeave);
         stage.removeEventListener("touchstart", onTouchStart);
+        stage.removeEventListener("touchmove", onTouchMove);
         stage.removeEventListener("touchend", onTouchEnd);
+        stage.removeEventListener("touchcancel", onTouchCancel);
       };
     },
     { dependencies: [count, desktop, reducedMotion], revertOnUpdate: true },
@@ -357,9 +371,11 @@ export function HomeCases({ band }: HomeCasesProps) {
       aria-label={HOME_PAGE.casesLabel}
       className="relative flex h-svh flex-col bg-black-graw text-white"
     >
+      {/* Sideways swipes belong to the cases (not the browser's back
+          gesture); vertical ones scroll the page. */}
       <div
         ref={stageRef}
-        className="relative flex-1 overflow-hidden select-none [--u:min(calc(100vw/393),calc((100svh-var(--spacing)*132)/720))] lg:[--u:min(calc(100vw/1920),calc(100svh/1080))]"
+        className="relative flex-1 touch-pan-y overflow-hidden select-none [--u:min(calc(100vw/393),calc((100svh-var(--spacing)*132)/720))] lg:[--u:min(calc(100vw/1920),calc(100svh/1080))]"
       >
         {CASES.map((project, index) => {
           const isActive = index === active;
