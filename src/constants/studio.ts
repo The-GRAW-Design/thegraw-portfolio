@@ -1,5 +1,3 @@
-import { asset } from "@/utils/asset";
-
 export const STUDIO_INFO = {
   founder: "André Gonçalves",
   developer: "Erik Elias",
@@ -25,31 +23,6 @@ export const STUDIO_INFO = {
  * and so does the number in the footers.
  */
 export const WHATSAPP_HREF = `https://wa.me/${STUDIO_INFO.whatsapp}`;
-
-/**
- * Studio panels shown as the client's looping videos of their artwork
- * (asked on 2026-12-02); the others keep their dithered image until their
- * video arrives (purpose's is still being made). Upscaled from 720p to
- * 2560×1440 with Real-ESRGAN (realesr-animevideov3), in AV1 (with film
- * grain kept by the decoder) and H.264 for browsers without AV1.
- */
-export const STUDIO_PANEL_VIDEOS: Partial<
-  Record<
-    "purpose" | "pillars" | "foundations",
-    { src: string; av1: string; poster: string }
-  >
-> = {
-  pillars: {
-    src: asset("/videos/studio-pillars.mp4"),
-    av1: asset("/videos/studio-pillars-av1.mp4"),
-    poster: asset("/images/studio/pillars-video-poster.webp"),
-  },
-  foundations: {
-    src: asset("/videos/studio-foundations.mp4"),
-    av1: asset("/videos/studio-foundations-av1.mp4"),
-    poster: asset("/images/studio/foundations-video-poster.webp"),
-  },
-};
 
 /** The footers' @: the studio's Instagram profile. */
 export const INSTAGRAM_HREF = `https://www.instagram.com/${STUDIO_INFO.instagram.slice(1)}/`;

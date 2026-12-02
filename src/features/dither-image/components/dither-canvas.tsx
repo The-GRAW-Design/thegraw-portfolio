@@ -14,7 +14,9 @@ import type {
 type DitherCanvasProps = {
   src: string;
   video?: string;
+  videoAv1?: string;
   palette?: DitherPalette;
+  rampSource: boolean;
   pixelSize: number;
   opacity: number;
   offset: number;

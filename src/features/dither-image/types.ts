@@ -58,8 +58,17 @@ export type DitherImageProps = {
    * (WebGL only): each of its frames is baked again as it plays.
    */
   video?: string;
+  /** `video` in AV1 (far smaller), played instead where the browser can. */
+  videoAv1?: string;
   /** The gradient map; omitted, the source keeps its own colors (only the dither applies). */
   palette?: DitherPalette;
+  /**
+   * The source was already made through this palette (a video of the
+   * rendered image): its place on the ramp is read back from its color
+   * instead of its luminance, and the offset is not applied twice. The
+   * scatter and the motion then work on it as they did on the image.
+   */
+  rampSource?: boolean;
   /** Accessible description; omit for decorative images. */
   alt?: string;
   /** Size of a cell in CSS pixels. */

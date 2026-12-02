@@ -26,6 +26,8 @@ import {
 import { gsap } from "@/lib/gsap";
 
 const MAX_DPR = 2;
+/** AV1, Main profile, level 5.0, 10-bit: the 2560×1440 video encodes. */
+const AV1_VIDEO_TYPE = 'video/mp4; codecs="av01.0.12M.10"';
 const QUANTIZE_MODE: Record<DitherQuantize, number> = {
   none: 0,
   ordered: 1,
@@ -65,7 +67,11 @@ type DitherSceneOptions = {
   src: string;
   /** Played instead of `src`, baked again on each of its frames. */
   video?: string;
+  /** `video` in AV1, played instead where the browser can. */
+  videoAv1?: string;
   palette?: DitherPalette;
+  /** The source is already on the palette's ramp (see `DitherImageProps`). */
+  rampSource: boolean;
   pixelSize: number;
   opacity: number;
   offset: number;
@@ -120,7 +126,9 @@ export function useDitherScene(
   {
     src,
     video,
+    videoAv1,
     palette,
+    rampSource,
     pixelSize,
     opacity,
     offset,
@@ -227,6 +235,7 @@ export function useDitherScene(
         // scales around 0.5.
         uBrightness: { value: (brightness - 100) / 200 },
         uContrast: { value: contrast },
+        uRampSource: { value: rampSource ? 1 : 0 },
       },
       depthTest: false,
       depthWrite: false,
@@ -427,7 +436,8 @@ export function useDitherScene(
       element.playsInline = true;
       element.preload = "auto";
       element.crossOrigin = "anonymous";
-      element.src = video;
+      element.src =
+        videoAv1 && element.canPlayType(AV1_VIDEO_TYPE) ? videoAv1 : video;
       player = element;
       followClock = !("requestVideoFrameCallback" in element);
       if (!followClock) {
@@ -491,7 +501,9 @@ export function useDitherScene(
     containerRef,
     src,
     video,
+    videoAv1,
     paletteKey,
+    rampSource,
     pixelSize,
     opacity,
     offset,
