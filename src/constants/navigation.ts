@@ -7,13 +7,20 @@ const menuVideo = (name: string) => ({
   poster: asset(`/images/menu/${name}-video-poster.webp`),
 });
 
+type NavLink = {
+  label: string;
+  href: string;
+  /** The thumbnail's picture, shown when the link has no video. */
+  visual: string;
+  video?: ReturnType<typeof menuVideo>;
+};
+
 /**
  * Each link carries the thumbnail the menu opens beside it: a looping video
- * where the client sent one (asked on 2026-12-02: the hero's for "Início",
- * the studio's pillars and foundations videos for the next two; the last
- * one is still to come), otherwise a picture.
+ * the client sent (asked on 2026-12-02: the hero's for "Início", then the
+ * studio's pillars, foundations and purpose videos), over its picture.
  */
-export const NAV_LINKS = [
+export const NAV_LINKS: readonly NavLink[] = [
   {
     label: "Início",
     href: "/",
@@ -37,8 +44,9 @@ export const NAV_LINKS = [
     label: "Serviços",
     href: "/services",
     visual: asset("/images/menu/services.webp"),
+    video: menuVideo("services"),
   },
-] as const;
+];
 
 export const FOOTER_LINKS = [
   { label: "Work", href: "/cases/all" },
