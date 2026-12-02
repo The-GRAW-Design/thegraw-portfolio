@@ -7,6 +7,8 @@ import {
   STUDIO_PURPOSE_DITHER,
 } from "@/constants/dither";
 import { STUDIO_PAGE } from "@/constants/pages";
+import { STUDIO_PANEL_VIDEOS } from "@/constants/studio";
+import { LoopVideo } from "@/components/ui/loop-video";
 import { DitherImage } from "@/features/dither-image";
 import { usePanelLock } from "@/hooks/use-panel-lock";
 import { EASE, gsap } from "@/lib/gsap";
@@ -26,6 +28,12 @@ const SLIDE = 1.1;
  * edge, so they look already there, uncovered.
  */
 const FACE_DRIFT = 13;
+/**
+ * Where a panel waits while another one is on screen: off to the right,
+ * clear of the edge (one just touching it still counts as on screen, and
+ * its picture would keep playing).
+ */
+const PARKED = 110;
 /** How far a panel's words rise as they come in, in px. */
 const WORDS_RISE = 60;
 
@@ -63,7 +71,7 @@ export function StudioPillars() {
       panels.forEach((panel, index) =>
         gsap.set(panel, {
           visibility: "visible",
-          xPercent: index === 0 ? 0 : 100,
+          xPercent: index === 0 ? 0 : PARKED,
           zIndex: index === 0 ? 1 : 0,
         }),
       );
@@ -111,7 +119,7 @@ export function StudioPillars() {
               defaults: { duration: SLIDE, ease: EASE.inOut },
               onComplete: () => {
                 // Done: the panel left behind waits off screen again.
-                gsap.set(panels[from], { xPercent: 100, zIndex: 0 });
+                gsap.set(panels[from], { xPercent: PARKED, zIndex: 0 });
                 gsap.set(panels[to], { zIndex: 1 });
                 gsap.set(panels, { clearProps: "clipPath" });
                 gsap.set(faces, { xPercent: 0 });
@@ -143,61 +151,70 @@ export function StudioPillars() {
     >
       {/* The panels lie on top of each other, the first one in view. */}
       <div className="relative h-full motion-reduce:h-auto">
-        {sections.map((section, index) => (
-          <div
-            key={section.id}
-            data-block={section.id}
-            className={cn(
-              "absolute inset-0 overflow-hidden motion-reduce:relative motion-reduce:h-svh",
-              index > 0 && "invisible motion-reduce:visible",
-            )}
-          >
-            <div data-face className="absolute inset-0">
-              <DitherImage {...DITHER[section.id]} animation="scroll" />
+        {sections.map((section, index) => {
+          const video = STUDIO_PANEL_VIDEOS[section.id];
+          return (
+            <div
+              key={section.id}
+              data-block={section.id}
+              className={cn(
+                "absolute inset-0 overflow-hidden motion-reduce:relative motion-reduce:h-svh",
+                index > 0 && "invisible motion-reduce:visible",
+              )}
+            >
+              <div data-face className="absolute inset-0">
+                {/* The client's looping video of the artwork where there is
+                  one; otherwise the dithered image. */}
+                {video ? (
+                  <LoopVideo {...video} />
+                ) : (
+                  <DitherImage {...DITHER[section.id]} animation="scroll" />
+                )}
 
-              {/* Phones: title over text at the panel's left; desktop: the
+                {/* Phones: title over text at the panel's left; desktop: the
                 title at x 251 and the text on its own column, at the row's
                 place in the panel's Figma frame. */}
-              <div
-                className={cn(
-                  "absolute left-15 flex w-324 flex-col gap-16 lg:contents",
-                  section.mobileClassName,
-                )}
-              >
-                <h2
-                  data-text
-                  className={cn(
-                    "font-gothic text-pillar-sm uppercase lg:absolute lg:left-251 lg:z-10 lg:text-together",
-                    section.className,
-                  )}
-                >
-                  {section.heading}
-                </h2>
                 <div
-                  data-text
                   className={cn(
-                    "font-flex text-pillar-copy-sm lg:absolute lg:z-10 lg:w-550 lg:text-together-copy",
-                    section.className,
-                    section.textClassName,
+                    "absolute left-15 flex w-324 flex-col gap-16 lg:contents",
+                    section.mobileClassName,
                   )}
                 >
-                  {"items" in section ? (
-                    <ul className="flex flex-col gap-20 lg:gap-54">
-                      {section.items.map((item) => (
-                        <li key={item.label}>
-                          <strong className="font-bold">{item.label}</strong>{" "}
-                          {item.text}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p>{section.body}</p>
-                  )}
+                  <h2
+                    data-text
+                    className={cn(
+                      "font-gothic text-pillar-sm uppercase lg:absolute lg:left-251 lg:z-10 lg:text-together",
+                      section.className,
+                    )}
+                  >
+                    {section.heading}
+                  </h2>
+                  <div
+                    data-text
+                    className={cn(
+                      "font-flex text-pillar-copy-sm lg:absolute lg:z-10 lg:w-550 lg:text-together-copy",
+                      section.className,
+                      section.textClassName,
+                    )}
+                  >
+                    {"items" in section ? (
+                      <ul className="flex flex-col gap-20 lg:gap-54">
+                        {section.items.map((item) => (
+                          <li key={item.label}>
+                            <strong className="font-bold">{item.label}</strong>{" "}
+                            {item.text}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p>{section.body}</p>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
