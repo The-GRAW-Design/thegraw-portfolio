@@ -18,21 +18,28 @@ const DITHER = {
   foundations: STUDIO_FOUNDATIONS_DITHER,
 } as const;
 
-/** Seconds a slide to the next panel takes. */
-const SLIDE = 1;
-/** A panel's background scale as it slides in (1 once it has locked). */
-const BACKGROUND_ZOOM = 1.12;
+/** Seconds the edge takes to cross the screen to the next panel. */
+const SLIDE = 1.1;
+/**
+ * How far the incoming panel moves while its edge crosses the screen, as a
+ * share of its width: likova.space's photos move about 13% as much as their
+ * edge, so they look already there, uncovered.
+ */
+const FACE_DRIFT = 13;
 /** How far a panel's words rise as they come in, in px. */
 const WORDS_RISE = 60;
 
 /**
  * Site 2.0 studio "Propósito", "Pilares" and "Fundamentos" (Figma frames
- * 35052/35053/35054, laid side by side in a strip; each block keeps its own
- * frame's place). When the strip reaches the top of the screen the page locks
- * there (`usePanelLock`): each scroll, swipe or arrow key slides to the next
- * panel, which locks in place (its background easing out of a slight zoom
- * into its Figma framing) before its words rise. Past the first or the last
- * panel the page scrolls on. Without motion the panels stack.
+ * 35052/35053/35054; each block keeps its own frame's place). When they reach
+ * the top of the screen the page locks there (`usePanelLock`): each scroll,
+ * swipe or arrow key goes to the next panel the way the home hero gives way
+ * to "Projetos", sideways (likova.space, asked on 2026-12-02): the panel on
+ * screen holds still while an edge crosses it from the right, and behind
+ * that edge the next panel is already almost in place, barely moving; going
+ * back, the edge runs back to the right. The words rise once the panel is
+ * in. Past the first or the last panel the page scrolls on. Without motion
+ * the panels stack.
  */
 export function StudioPillars() {
   const rootRef = useRef<HTMLElement>(null);
@@ -42,18 +49,24 @@ export function StudioPillars() {
     count: sections.length,
     query: "(prefers-reduced-motion: no-preference)",
     setup: (root) => {
-      const track = root.querySelector<HTMLElement>("[data-track]");
-      if (!track) return null;
       const panels = gsap.utils.toArray<HTMLElement>("[data-block]", root);
+      const faces = panels.map((panel) =>
+        panel.querySelector<HTMLElement>("[data-face]"),
+      );
       const words = panels.map((panel) =>
         gsap.utils.toArray<HTMLElement>("[data-text]", panel),
       );
-      const backgrounds = panels.map((panel) =>
-        panel.querySelector<HTMLElement>("[data-bg]"),
-      );
-      const count = panels.length;
       const shown = panels.map(() => false);
 
+      // The first panel in place; the others wait off to the right, where
+      // their grain sleeps (it only renders on screen).
+      panels.forEach((panel, index) =>
+        gsap.set(panel, {
+          visibility: "visible",
+          xPercent: index === 0 ? 0 : 100,
+          zIndex: index === 0 ? 1 : 0,
+        }),
+      );
       gsap.set(words.flat(), { autoAlpha: 0, y: WORDS_RISE });
       const showWords = (panel: number, delay = 0) => {
         shown[panel] = true;
@@ -78,28 +91,45 @@ export function StudioPillars() {
         });
       };
 
+      const OPEN = "inset(0% 0% 0% 0%)";
+      const SHUT = "inset(0% 0% 0% 100%)";
       return {
         onLock: (index) => {
           if (!shown[index]) showWords(index, 0.15);
         },
         move: (to, from, done) => {
           hideWords(from);
-          gsap.fromTo(
-            backgrounds[to],
-            { scale: BACKGROUND_ZOOM },
-            { scale: 1, duration: SLIDE + 0.4, ease: EASE.expo },
-          );
-          gsap.to(track, {
-            xPercent: -(100 / count) * to,
-            duration: SLIDE,
-            ease: EASE.inOut,
-            overwrite: true,
-            // Locked in place: now the words come in.
-            onComplete: () => {
-              showWords(to);
-              done();
-            },
-          });
+          // Forward, the next panel comes over the still one; back, the
+          // panel on screen draws back off the still previous one.
+          const forward = to > from;
+          const moving = forward ? to : from;
+          const still = forward ? from : to;
+          gsap.set(panels[still], { xPercent: 0, zIndex: 1 });
+          gsap.set(panels[moving], { xPercent: 0, zIndex: 2 });
+          gsap
+            .timeline({
+              defaults: { duration: SLIDE, ease: EASE.inOut },
+              onComplete: () => {
+                // Done: the panel left behind waits off screen again.
+                gsap.set(panels[from], { xPercent: 100, zIndex: 0 });
+                gsap.set(panels[to], { zIndex: 1 });
+                gsap.set(panels, { clearProps: "clipPath" });
+                gsap.set(faces, { xPercent: 0 });
+                showWords(to);
+                done();
+              },
+            })
+            .fromTo(
+              panels[moving],
+              { clipPath: forward ? SHUT : OPEN },
+              { clipPath: forward ? OPEN : SHUT },
+            )
+            .fromTo(
+              faces[moving],
+              { xPercent: forward ? FACE_DRIFT : 0 },
+              { xPercent: forward ? 0 : FACE_DRIFT },
+              0,
+            );
         },
       };
     },
@@ -111,62 +141,59 @@ export function StudioPillars() {
       data-header-theme="light"
       className="relative h-lvh overflow-hidden bg-black-graw text-white-graw motion-reduce:h-auto max-sm:min-h-640"
     >
-      <div
-        data-track
-        className="flex h-full w-[300%] will-change-transform motion-reduce:w-full motion-reduce:flex-col"
-      >
-        {sections.map((section) => (
+      {/* The panels lie on top of each other, the first one in view. */}
+      <div className="relative h-full motion-reduce:h-auto">
+        {sections.map((section, index) => (
           <div
             key={section.id}
             data-block={section.id}
-            className="relative h-full w-1/3 shrink-0 overflow-hidden motion-reduce:h-svh motion-reduce:w-full"
+            className={cn(
+              "absolute inset-0 overflow-hidden motion-reduce:relative motion-reduce:h-svh",
+              index > 0 && "invisible motion-reduce:visible",
+            )}
           >
-            {/* Pixelated while it zooms: no colors between the dither's. */}
-            <div
-              data-bg
-              className="absolute inset-0 [&_canvas]:[image-rendering:pixelated]"
-            >
+            <div data-face className="absolute inset-0">
               <DitherImage {...DITHER[section.id]} animation="scroll" />
-            </div>
 
-            {/* Phones: title over text at the panel's left; desktop: the
+              {/* Phones: title over text at the panel's left; desktop: the
                 title at x 251 and the text on its own column, at the row's
                 place in the panel's Figma frame. */}
-            <div
-              className={cn(
-                "absolute left-15 flex w-324 flex-col gap-16 lg:contents",
-                section.mobileClassName,
-              )}
-            >
-              <h2
-                data-text
-                className={cn(
-                  "font-gothic text-pillar-sm uppercase lg:absolute lg:left-251 lg:z-10 lg:text-together",
-                  section.className,
-                )}
-              >
-                {section.heading}
-              </h2>
               <div
-                data-text
                 className={cn(
-                  "font-flex text-pillar-copy-sm lg:absolute lg:z-10 lg:w-550 lg:text-together-copy",
-                  section.className,
-                  section.textClassName,
+                  "absolute left-15 flex w-324 flex-col gap-16 lg:contents",
+                  section.mobileClassName,
                 )}
               >
-                {"items" in section ? (
-                  <ul className="flex flex-col gap-20 lg:gap-54">
-                    {section.items.map((item) => (
-                      <li key={item.label}>
-                        <strong className="font-bold">{item.label}</strong>{" "}
-                        {item.text}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p>{section.body}</p>
-                )}
+                <h2
+                  data-text
+                  className={cn(
+                    "font-gothic text-pillar-sm uppercase lg:absolute lg:left-251 lg:z-10 lg:text-together",
+                    section.className,
+                  )}
+                >
+                  {section.heading}
+                </h2>
+                <div
+                  data-text
+                  className={cn(
+                    "font-flex text-pillar-copy-sm lg:absolute lg:z-10 lg:w-550 lg:text-together-copy",
+                    section.className,
+                    section.textClassName,
+                  )}
+                >
+                  {"items" in section ? (
+                    <ul className="flex flex-col gap-20 lg:gap-54">
+                      {section.items.map((item) => (
+                        <li key={item.label}>
+                          <strong className="font-bold">{item.label}</strong>{" "}
+                          {item.text}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>{section.body}</p>
+                  )}
+                </div>
               </div>
             </div>
           </div>
