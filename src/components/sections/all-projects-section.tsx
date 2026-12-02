@@ -13,9 +13,12 @@ const GRID = ALL_PROJECTS_ORDER.map((slug) => findProject(slug)).filter(
 /**
  * Figma "all projects": two columns of 884.5×983 covers on BLACK GRAW. On
  * hover each cover tilts toward the cursor and lifts, with the project's name
- * riding along with the cursor (React Bits TiltedCard, chosen by the user on
- * 2026-11-29). Its perspective and tilt are set for these large covers: the
- * React Bits demo card is 300px wide (800px perspective, 12°).
+ * riding along with the cursor on RED GRAW, in Pirata One (Figma 3556:659)
+ * (React Bits TiltedCard, chosen by the user on 2026-11-29). Behind each
+ * cover sits a RED GRAW plate of its size, out of sight until the tilt
+ * uncovers it past the edge that sinks (asked on 2026-12-02). Perspective and
+ * tilt are set for these large covers: the React Bits demo card is 300px
+ * wide (800px perspective, 12°).
  */
 export function AllProjectsSection() {
   return (
@@ -37,6 +40,7 @@ export function AllProjectsSection() {
                   caption={project.name}
                   perspective="calc(var(--spacing) * 2400)"
                   rotateAmplitude={10}
+                  plateClassName="bg-red-graw"
                   className="absolute inset-0"
                 >
                   <div className="absolute inset-0 bg-coal">
