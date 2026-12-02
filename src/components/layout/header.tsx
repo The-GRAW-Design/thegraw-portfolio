@@ -25,6 +25,12 @@ const HIDE_AFTER = 120;
 /** The page path without the trailing slash of the static export. */
 const normalize = (pathname: string) => pathname.replace(/(.)\/$/, "$1");
 const isHome = (pathname: string) => normalize(pathname) === "/";
+
+/**
+ * Pages with the first site's header (asked on 2026-12-02): the logo at the
+ * left, "Menu" at the right and no "contato".
+ */
+const LOGO_LEFT_PAGES: readonly string[] = ["/studio"];
 /** Height, in px, over which the two header tones blend at a section edge. */
 const BLEND = 10;
 const SHOWN = "none";
@@ -108,6 +114,7 @@ export function Header() {
   const menuOpenRef = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const logoLeft = LOGO_LEFT_PAGES.includes(normalize(pathname));
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   // On the home the logo takes the page back to its top (elsewhere it opens
@@ -270,25 +277,35 @@ export function Header() {
       <header
         ref={headerRef}
         inert={menuOpen}
-        className="pointer-events-none fixed inset-x-0 top-0 z-40 pt-24 pl-14 lg:pt-30 lg:pr-37 lg:pl-36"
+        className={cn(
+          "pointer-events-none fixed inset-x-0 top-0 z-40 pt-24 pl-14 lg:pt-30 lg:pr-37 lg:pl-36",
+          logoLeft && "lg:pt-29 lg:pr-46 lg:pl-50",
+        )}
       >
         {/* Figma HOTBAR: "contato", the logo in the middle and "Menu"; phones
-            keep the logo and "Menu" only. Each item holds both variants. */}
+            keep the logo and "Menu" only. Each item holds both variants.
+            The studio keeps the first site's header: the logo at the left
+            and "Menu", no "contato". */}
         <div
           data-header-row
-          className="invisible flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]"
+          className={cn(
+            "invisible flex items-center justify-between",
+            !logoLeft && "lg:grid lg:grid-cols-[1fr_auto_1fr]",
+          )}
         >
-          <a
-            href={CONTACT_LINK.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-header-item
-            className="group pointer-events-auto hidden h-45 w-129 items-center justify-center text-nav transition-[scale] duration-300 ease-power3 active:scale-95 lg:flex lg:justify-self-start"
-          >
-            <HeaderTones>
-              {() => <ShuffleText>{CONTACT_LINK.label}</ShuffleText>}
-            </HeaderTones>
-          </a>
+          {!logoLeft && (
+            <a
+              href={CONTACT_LINK.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-header-item
+              className="group pointer-events-auto hidden h-45 w-129 items-center justify-center text-nav transition-[scale] duration-300 ease-power3 active:scale-95 lg:flex lg:justify-self-start"
+            >
+              <HeaderTones>
+                {() => <ShuffleText>{CONTACT_LINK.label}</ShuffleText>}
+              </HeaderTones>
+            </a>
+          )}
           <TransitionLink
             href="/"
             data-header-item
