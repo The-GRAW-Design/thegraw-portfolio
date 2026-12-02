@@ -33,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang={SITE_CONFIG.locale}
       className={`${sfPro.variable} ${seagram.variable} ${pirataOne.variable} ${googleSansFlex.variable}`}
     >
-      <body className="overflow-x-clip bg-white-graw font-sans text-black-graw antialiased">
+      <body className="cursor-(--cursor-dot) overflow-x-clip bg-white-graw font-sans text-black-graw antialiased [&_:is(a,button,summary,label)]:cursor-(--cursor-dot-link)">
         <SmoothScrollProvider>
           <SkipLink />
           <Header />
