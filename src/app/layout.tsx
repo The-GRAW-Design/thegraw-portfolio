@@ -30,14 +30,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // No scrollbar anywhere on the site (asked on 2026-12-02): the page and
-    // every inner strip still scroll, by wheel, touch and keys.
+    // No scrollbar on the site (asked on 2026-12-02); the one inner strip
+    // (services) hides its own. Pages still scroll by wheel, touch and keys.
     <html
       lang={SITE_CONFIG.locale}
-      className={`${sfPro.variable} ${seagram.variable} ${pirataOne.variable} ${googleSansFlex.variable} [scrollbar-width:none] **:[scrollbar-width:none] [&_*::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:hidden`}
+      className={`${sfPro.variable} ${seagram.variable} ${pirataOne.variable} ${googleSansFlex.variable} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
     >
       {/* While the dot cursor is on, the system one is hidden everywhere. */}
-      <body className="overflow-x-clip bg-white-graw font-sans text-black-graw antialiased in-data-dot-cursor:cursor-none in-data-dot-cursor:**:cursor-none">
+      <body className="overflow-x-clip bg-white-graw font-sans text-black-graw antialiased in-data-dot-cursor:cursor-none in-data-dot-cursor:[&_:is(a,button,label,summary)]:cursor-none">
         <SmoothScrollProvider>
           <SkipLink />
           <Header />
