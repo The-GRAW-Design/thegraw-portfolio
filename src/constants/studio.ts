@@ -7,7 +7,7 @@ export const STUDIO_INFO = {
   ],
   pitch: "a design for bussinnes company",
   code: "281118",
-  since: "©2020",
+  since: "©2026",
   instagram: "@thegrawdesign",
   email: "thegrawdesign@gmail.com",
   phone: ["+(55)", "9-98", "42", "98", "59"],
@@ -18,8 +18,14 @@ export const STUDIO_INFO = {
   whatsapp: "5516993138263",
 } as const;
 
-/** Every "contato" and "Solicite sua proposta" opens the studio's WhatsApp. */
+/**
+ * Every "contato" and "Solicite sua proposta" opens the studio's WhatsApp,
+ * and so does the number in the footers.
+ */
 export const WHATSAPP_HREF = `https://wa.me/${STUDIO_INFO.whatsapp}`;
+
+/** The footers' @: the studio's Instagram profile. */
+export const INSTAGRAM_HREF = `https://www.instagram.com/${STUDIO_INFO.instagram.slice(1)}/`;
 
 /** Site 2.0 footer (Figma home "Footer"), in Portuguese. */
 export const STUDIO_INFO_PT = {
