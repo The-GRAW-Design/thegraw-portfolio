@@ -5,12 +5,13 @@ import { HOME_PAGE } from "@/constants/pages";
 import { cn } from "@/utils/cn";
 
 /**
- * Each letter rolls on its own, one after the other from left to right, as
- * quick as the letters of "Solicite sua proposta" (`ShuffleText`: 0.4s each,
- * 22ms apart; asked on 2026-12-02), `--i` steps apart.
+ * Each letter rolls on its own, one after the other from left to right,
+ * `--i` steps apart. Quick: 0.25s each, 10ms apart, the whole label in about
+ * half a second (asked twice on 2026-12-02; it was 0.4s and 22ms, the pace
+ * of "Solicite sua proposta").
  */
 const ROLL =
-  "inline-block transition-[transform,translate,scale,rotate,opacity] duration-400 ease-power3 [transition-delay:calc(var(--i)*22ms)] motion-reduce:transition-none";
+  "inline-block transition-[transform,translate,scale,rotate,opacity] duration-250 ease-power3 [transition-delay:calc(var(--i)*10ms)] motion-reduce:transition-none";
 
 /** The small letters roll up and away… */
 const ROLL_OUT =
