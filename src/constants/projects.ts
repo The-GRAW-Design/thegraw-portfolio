@@ -21,22 +21,22 @@ const credits = (
 ];
 
 const image = (slug: string, file: string, width: number, height: number) => ({
-  src: asset(`/images/projects/${slug}/${file}.webp`),
+  src: asset(`/images/projects/${slug}/${file}.avif`),
   width,
   height,
 });
 
 const hero = (slug: string, position?: string) => ({
-  src: asset(`/images/projects/${slug}/hero.webp`),
+  src: asset(`/images/projects/${slug}/hero.avif`),
   position,
 });
 
-const cover = (slug: string) => asset(`/images/cases/covers/${slug}.webp`);
+const cover = (slug: string) => asset(`/images/cases/covers/${slug}.avif`);
 
 /** A Figma "Projeto" collage variant, each image cropped to its box. */
 const figmaCollage = (slug: string): ProjectCollage => {
   const piece = (name: string) =>
-    asset(`/images/projects/${slug}/collage-${name}.webp`);
+    asset(`/images/projects/${slug}/collage-${name}.avif`);
   return {
     main: piece("main"),
     pieces: [piece("bottom"), piece("top"), piece("right"), piece("left")],
@@ -49,7 +49,7 @@ const logoLayer = (file: string, inset: string) => ({
 });
 
 /** Figma placeholder ("Delete This") of the cases with no image yet. */
-export const COMING_SOON_IMAGE = asset("/images/cases/coming-soon.webp");
+export const COMING_SOON_IMAGE = asset("/images/cases/coming-soon.avif");
 
 /** Figma "Allce" project page (3023:996). */
 const ALLCE_WIDE = (file: string) => image("allce", file, 1507, 848);
@@ -166,8 +166,8 @@ const VISUAL_IDENTITY = ["branding", "Visual Identy"];
 
 /** Home slide images, cropped to the frame and to the card. */
 const showcaseImages = (slug: string) => ({
-  background: asset(`/images/projects/${slug}/showcase.webp`),
-  card: asset(`/images/projects/${slug}/card.webp`),
+  background: asset(`/images/projects/${slug}/showcase.avif`),
+  card: asset(`/images/projects/${slug}/card.avif`),
 });
 
 /** The 867.58×829.81 box next to "Solution" (Grupo Penguin page). */
@@ -197,12 +197,12 @@ const ALL_PROJECTS: readonly Project[] = [
     cover: cover("allce"),
     hero: hero("allce"),
     collage: {
-      main: asset("/images/projects/allce/wall.webp"),
+      main: asset("/images/projects/allce/wall.avif"),
       pieces: [
-        asset("/images/projects/allce/tshirt.webp"),
-        asset("/images/projects/allce/gym.webp"),
-        asset("/images/projects/allce/news.webp"),
-        asset("/images/projects/allce/chairs.webp"),
+        asset("/images/projects/allce/tshirt.avif"),
+        asset("/images/projects/allce/gym.avif"),
+        asset("/images/projects/allce/news.avif"),
+        asset("/images/projects/allce/chairs.avif"),
       ],
     },
     // Deliverables drawn from the case texts (the Figma lists are placeholders).
@@ -279,7 +279,7 @@ const ALL_PROJECTS: readonly Project[] = [
     collage: {
       ...figmaCollage("grupo-penguin"),
       mainPortrait: asset(
-        "/images/projects/grupo-penguin/collage-main-portrait.webp",
+        "/images/projects/grupo-penguin/collage-main-portrait.avif",
       ),
     },
     // Deliverables drawn from the case texts (the Figma lists are placeholders).
@@ -356,12 +356,12 @@ const ALL_PROJECTS: readonly Project[] = [
     cover: cover("e2-company"),
     hero: hero("e2-company", "object-[50%_30%]"),
     collage: {
-      main: asset("/images/projects/e2-company/home.webp"),
+      main: asset("/images/projects/e2-company/home.avif"),
       pieces: [
-        asset("/images/projects/e2-company/form.webp"),
-        asset("/images/projects/e2-company/method.webp"),
-        asset("/images/projects/e2-company/faq.webp"),
-        asset("/images/projects/e2-company/purpose.webp"),
+        asset("/images/projects/e2-company/form.avif"),
+        asset("/images/projects/e2-company/method.avif"),
+        asset("/images/projects/e2-company/faq.avif"),
+        asset("/images/projects/e2-company/purpose.avif"),
       ],
     },
     credits: credits(
@@ -474,12 +474,12 @@ const ALL_PROJECTS: readonly Project[] = [
     cover: cover("site-naturallis"),
     hero: hero("site-naturallis", "object-[50%_45%]"),
     collage: {
-      main: asset("/images/projects/site-naturallis/home.webp"),
+      main: asset("/images/projects/site-naturallis/home.avif"),
       pieces: [
-        asset("/images/projects/site-naturallis/skin-line.webp"),
-        asset("/images/projects/site-naturallis/products.webp"),
-        asset("/images/projects/site-naturallis/before-after.webp"),
-        asset("/images/projects/site-naturallis/cta.webp"),
+        asset("/images/projects/site-naturallis/skin-line.avif"),
+        asset("/images/projects/site-naturallis/products.avif"),
+        asset("/images/projects/site-naturallis/before-after.avif"),
+        asset("/images/projects/site-naturallis/cta.avif"),
       ],
     },
     credits: credits(
@@ -521,16 +521,16 @@ const ALL_PROJECTS: readonly Project[] = [
     category: "brand identy",
     services: ["branding"],
     // The "Delete This" medal of the grid is this case's (home slide).
-    cover: asset("/images/projects/conexao-duo/hero.webp"),
+    cover: asset("/images/projects/conexao-duo/hero.avif"),
     hero: hero("conexao-duo"),
     // Figma has no pieces for it yet (HYRO placeholder): pieces from its gallery.
     collage: {
-      main: asset("/images/projects/conexao-duo/hero.webp"),
+      main: asset("/images/projects/conexao-duo/hero.avif"),
       pieces: [
-        asset("/images/projects/conexao-duo/bags.webp"),
-        asset("/images/projects/conexao-duo/flag.webp"),
-        asset("/images/projects/conexao-duo/campaign.webp"),
-        asset("/images/projects/conexao-duo/inegociavel.webp"),
+        asset("/images/projects/conexao-duo/bags.avif"),
+        asset("/images/projects/conexao-duo/flag.avif"),
+        asset("/images/projects/conexao-duo/campaign.avif"),
+        asset("/images/projects/conexao-duo/inegociavel.avif"),
       ],
     },
     // Deliverables drawn from the case texts (the Figma lists are placeholders).
@@ -597,8 +597,8 @@ const ALL_PROJECTS: readonly Project[] = [
         "O resultado é uma identidade com personalidade e posicionamento bem definidos. A combinação de elementos visuais, materiais e aplicações fortalece a presença da Conexão Duo, transmitindo profissionalismo e criando uma comunicação consistente em diferentes plataformas e experiências de marca.",
     },
     showcase: {
-      background: asset("/images/projects/conexao-duo/hero.webp"),
-      card: asset("/images/projects/conexao-duo/card.webp"),
+      background: asset("/images/projects/conexao-duo/hero.avif"),
+      card: asset("/images/projects/conexao-duo/card.avif"),
       client: "Lorera lOURENÇO",
       year: "2026",
       handle: "/conexãoduo",
@@ -640,12 +640,12 @@ const ALL_PROJECTS: readonly Project[] = [
       overlay: { logo: ELLE_HERO_LOGO, left: 215, top: 252 },
     },
     collage: {
-      main: asset("/images/projects/elle-fanning/home.webp"),
+      main: asset("/images/projects/elle-fanning/home.avif"),
       pieces: [
-        asset("/images/projects/elle-fanning/editorial.webp"),
-        asset("/images/projects/elle-fanning/maleficent.webp"),
-        asset("/images/projects/elle-fanning/now.webp"),
-        asset("/images/projects/elle-fanning/characters.webp"),
+        asset("/images/projects/elle-fanning/editorial.avif"),
+        asset("/images/projects/elle-fanning/maleficent.avif"),
+        asset("/images/projects/elle-fanning/now.avif"),
+        asset("/images/projects/elle-fanning/characters.avif"),
       ],
     },
     // Deliverables drawn from the case texts (the Figma lists are placeholders).
@@ -718,7 +718,7 @@ const ALL_PROJECTS: readonly Project[] = [
     category: "brand identy",
     services: ["branding"],
     cover: cover("tati-hotelzinho-pet"),
-    hero: { src: asset("/images/projects/tati-hotelzinho-pet/hero-dog.webp") },
+    hero: { src: asset("/images/projects/tati-hotelzinho-pet/hero-dog.avif") },
     // Figma "Projeto" variant "Projeto 3".
     collage: figmaCollage("tati-hotelzinho-pet"),
     // Deliverables drawn from the case texts (the Figma lists are placeholders).
@@ -785,15 +785,15 @@ const ALL_PROJECTS: readonly Project[] = [
     title: "Gilberto do Acordeon",
     category: "brand identy",
     services: ["branding"],
-    cover: asset("/images/projects/gilberto-do-acordeon/card.webp"),
+    cover: asset("/images/projects/gilberto-do-acordeon/card.avif"),
     hero: hero("gilberto-do-acordeon"),
     collage: {
-      main: asset("/images/projects/gilberto-do-acordeon/hero.webp"),
+      main: asset("/images/projects/gilberto-do-acordeon/hero.avif"),
     },
     credits: [[{ label: "Cliente", value: "Gilberto do Acordeon" }]],
     showcase: {
-      background: asset("/images/projects/gilberto-do-acordeon/hero.webp"),
-      card: asset("/images/projects/gilberto-do-acordeon/card.webp"),
+      background: asset("/images/projects/gilberto-do-acordeon/hero.avif"),
+      card: asset("/images/projects/gilberto-do-acordeon/card.avif"),
       client: "Gilberto do acordeon",
       year: "2026",
       handle: "/gilbertodoacordeon",
