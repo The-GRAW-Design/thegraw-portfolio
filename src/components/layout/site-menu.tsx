@@ -228,7 +228,7 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
                     aria-hidden
                     className="relative hidden h-112 w-0 shrink-0 overflow-hidden rounded-[calc(var(--spacing)*4.8)] transition-[width] duration-800 ease-menu-visual group-hover:w-168 group-focus-visible:w-168 lg:mr-8 lg:block"
                   >
-                    {"video" in link ? (
+                    {link.video ? (
                       <video
                         data-menu-video
                         muted
