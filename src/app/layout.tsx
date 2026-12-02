@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DotCursor } from "@/components/layout/dot-cursor";
 import { Header } from "@/components/layout/header";
 import { RotateNotice } from "@/components/layout/rotate-notice";
 import { SkipLink } from "@/components/layout/skip-link";
@@ -33,7 +34,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang={SITE_CONFIG.locale}
       className={`${sfPro.variable} ${seagram.variable} ${pirataOne.variable} ${googleSansFlex.variable}`}
     >
-      <body className="cursor-(--cursor-dot) overflow-x-clip bg-white-graw font-sans text-black-graw antialiased [&_:is(a,button,summary,label)]:cursor-(--cursor-dot-link)">
+      {/* While the dot cursor is on, the system one is hidden everywhere. */}
+      <body className="overflow-x-clip bg-white-graw font-sans text-black-graw antialiased in-data-dot-cursor:cursor-none in-data-dot-cursor:**:cursor-none">
         <SmoothScrollProvider>
           <SkipLink />
           <Header />
@@ -41,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <PageTransition />
         </SmoothScrollProvider>
         <RotateNotice />
+        <DotCursor />
       </body>
     </html>
   );
