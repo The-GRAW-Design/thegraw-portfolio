@@ -1,19 +1,37 @@
 import { WHATSAPP_HREF } from "@/constants/studio";
 import { asset } from "@/utils/asset";
 
-/** Each link carries the thumbnail the menu opens beside it. */
+/** A menu thumbnail as a short looping video, over its first frame. */
+const menuVideo = (name: string) => ({
+  src: asset(`/videos/menu/${name}.mp4`),
+  poster: asset(`/images/menu/${name}-video-poster.webp`),
+});
+
+/**
+ * Each link carries the thumbnail the menu opens beside it: a looping video
+ * where the client sent one (asked on 2026-12-02: the hero's for "Início",
+ * the studio's pillars and foundations videos for the next two; the last
+ * one is still to come), otherwise a picture.
+ */
 export const NAV_LINKS = [
-  { label: "Início", href: "/", visual: asset("/images/menu/home.webp") },
+  {
+    label: "Início",
+    href: "/",
+    visual: asset("/images/menu/home.webp"),
+    video: menuVideo("home"),
+  },
   // The cases showcase now lives only on the home: "Projetos" lists them all.
   {
     label: "Projetos",
     href: "/cases/all",
     visual: asset("/images/menu/cases.webp"),
+    video: menuVideo("cases"),
   },
   {
     label: "Estúdio",
     href: "/studio",
     visual: asset("/images/menu/studio.webp"),
+    video: menuVideo("studio"),
   },
   {
     label: "Serviços",
