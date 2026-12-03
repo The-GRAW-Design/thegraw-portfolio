@@ -98,6 +98,82 @@
       rotate: -90deg;
     }
   }
+
+  /* A gallery image settling from a zoom into its frame (`ParallaxImage`). */
+  --animate-settle: settle 1.8s var(--ease-expo) backwards;
+
+  @keyframes settle {
+    from {
+      transform: scale(1.2);
+    }
+  }
+}
+
+/*
+ * Entrances that play as the page paints, before any script runs
+ * (`EnterOnPaint`): the GSAP entrances of `AnimatedContent`, from the
+ * `--enter-*` of each element (`--enter-i`: its place in a stagger). The
+ * blur and the wipe are animations of their own: the browser cannot run
+ * them off the main thread, and the rise and fade it can.
+ */
+@theme inline {
+  --animate-enter: enter var(--enter-duration) var(--enter-ease)
+    calc(var(--enter-delay) + var(--enter-i, 0) * var(--enter-stagger))
+    backwards;
+  --animate-enter-blur:
+    enter var(--enter-duration) var(--enter-ease)
+      calc(var(--enter-delay) + var(--enter-i, 0) * var(--enter-stagger))
+      backwards,
+    enter-blur var(--enter-duration) var(--enter-ease)
+      calc(var(--enter-delay) + var(--enter-i, 0) * var(--enter-stagger))
+      backwards;
+  --animate-enter-wipe:
+    enter var(--enter-duration) var(--enter-ease) var(--enter-delay) backwards,
+    enter-wipe var(--enter-duration) var(--enter-ease) var(--enter-delay)
+      backwards;
+  --animate-enter-blur-wipe:
+    enter var(--enter-duration) var(--enter-ease) var(--enter-delay) backwards,
+    enter-blur var(--enter-duration) var(--enter-ease) var(--enter-delay)
+      backwards,
+    enter-wipe var(--enter-duration) var(--enter-ease) var(--enter-delay)
+      backwards;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, var(--enter-y), 0) scale(var(--enter-scale));
+    }
+  }
+
+  @keyframes enter-blur {
+    from {
+      filter: blur(var(--enter-blur));
+    }
+  }
+
+  /*
+   * `AnimatedContent`'s "up" wipe: a soft edge, 40% of the height deep,
+   * rising from under the bottom to over the top. The mask is 2.4 times as
+   * tall as the element and slides up it, so only `mask-position` moves.
+   */
+  @keyframes enter-wipe {
+    from,
+    to {
+      mask-image: linear-gradient(
+        to top,
+        var(--color-black) 41.667%,
+        transparent 58.333%
+      );
+      mask-size: 100% 240%;
+      mask-repeat: no-repeat;
+    }
+    from {
+      mask-position: 0 0;
+    }
+    to {
+      mask-position: 0 100%;
+    }
+  }
 }
 
 /*
