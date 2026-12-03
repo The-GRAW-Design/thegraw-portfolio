@@ -1,8 +1,9 @@
+import { getImageProps } from "next/image";
 import { COMING_SOON_IMAGE } from "@/constants/projects";
 import { DURATION, EASE, gsap } from "@/lib/gsap";
 import type { Project } from "@/types/project";
 import { designUnit } from "@/utils/design-unit";
-import { firstGalleryMedia } from "@/utils/project-gallery";
+import { GALLERY_SIZES, galleryItems } from "@/utils/project-gallery";
 import { DESKTOP_QUERY } from "@/constants/breakpoints";
 
 /**
@@ -31,12 +32,22 @@ type OpenCaseOptions = {
   navigate: (href: string) => void;
 };
 
-/** The image a case opens into: its first gallery box, or its hero. */
+/**
+ * The image a case opens into: its first gallery box, or its hero; with the
+ * `sizes` of that box on the page, so both pick the same copy of the file.
+ */
 function landing(project: Project) {
-  const media = project.gallery ? firstGalleryMedia(project.gallery) : null;
+  const first = project.gallery ? galleryItems(project.gallery)[0] : null;
+  const inRow = first !== null && "row" in first;
+  const media = first === null ? null : "row" in first ? first.row[0] : first;
   const ratio = media ? media.height / media.width : BOX.height / BOX.width;
   const src = media?.src ?? project.hero?.src ?? COMING_SOON_IMAGE;
-  return { src, ratio, blurred: !media?.src && !project.hero };
+  const sizes = inRow
+    ? GALLERY_SIZES.row
+    : media
+      ? GALLERY_SIZES.single
+      : GALLERY_SIZES.soon;
+  return { src, sizes, ratio, blurred: !media?.src && !project.hero };
 }
 
 /** Where that box sits once the page opens at its top. */
@@ -61,13 +72,45 @@ function landingBox(ratio: number) {
   };
 }
 
-function layer(src: string, className: string) {
+/**
+ * An image of the overlay. With `sizes`, it takes the copy the page's own
+ * `<img>` picks from the same srcset (one download for both).
+ */
+function layer(src: string, sizes: string | null, className: string) {
   const image = document.createElement("img");
-  image.src = src;
+  if (sizes) {
+    const { props } = getImageProps({ src, sizes, alt: "", fill: true });
+    if (props.srcSet) {
+      image.sizes = props.sizes ?? sizes;
+      image.srcset = props.srcSet;
+    }
+    image.src = props.src;
+  } else image.src = src;
   image.alt = "";
   image.decoding = "async";
   image.className = `absolute inset-0 size-full object-cover ${className}`;
   return image;
+}
+
+/**
+ * The overlay is the entrance of the box it lands on: the box's own one (in
+ * CSS, as the page paints) would otherwise still be playing underneath when
+ * the overlay lets go, showing the image a second time. Jumps it to its end,
+ * on the box and on the wrappers up to its section.
+ */
+function skipEntrance(box: HTMLElement) {
+  const section = box.closest("section");
+  const animations = box.getAnimations({ subtree: true });
+  for (
+    let element = box.parentElement;
+    element && element !== section;
+    element = element.parentElement
+  )
+    animations.push(...element.getAnimations());
+  for (const animation of animations) {
+    const end = animation.effect?.getComputedTiming().endTime;
+    if (typeof end === "number" && Number.isFinite(end)) animation.finish();
+  }
 }
 
 /** Resolves with the page's first box once its image is in (or after a while). */
@@ -80,7 +123,10 @@ function projectPageReady(slug: string) {
       const box = document.querySelector<HTMLElement>("[data-project-hero]");
       const image = box?.querySelector("img");
       const here = window.location.pathname.includes(`/cases/${slug}`);
-      if (here && box && !arrived) arrived = now;
+      if (here && box && !arrived) {
+        arrived = now;
+        skipEntrance(box);
+      }
       if (here && box && (!image || image.complete)) {
         resolve(box);
         return;
@@ -120,9 +166,15 @@ export function openCaseTransition({
   const frame = document.createElement("div");
   frame.className = "absolute overflow-hidden bg-coal";
   const target = landing(project);
-  const hero = layer(target.src, target.blurred ? "blur-soon" : "");
+  const hero = layer(
+    target.src,
+    target.sizes,
+    target.blurred ? "blur-soon" : "",
+  );
   hero.style.opacity = "0";
-  if (sourceImage) frame.append(layer(sourceImage, ""));
+  // The clicked image as already loaded, not the original file again.
+  const shown = source.querySelector("img")?.currentSrc;
+  if (sourceImage) frame.append(layer(shown || sourceImage, null, ""));
   frame.append(hero);
   overlay.append(backdrop, frame);
   document.body.append(overlay);
@@ -145,6 +197,28 @@ export function openCaseTransition({
     .call(() => navigate(href), undefined, DURATION.enterSlow);
 
   void projectPageReady(project.slug).then((box) => {
+    // The page's image is zoomed and shifted by its parallax, which is still
+    // gliding to the scroll: the overlay's image eases into that framing
+    // and follows it, so the two match as the overlay fades.
+    const image = box?.querySelector("img");
+    const framing = { amount: 0 };
+    const matchFraming = () => {
+      if (!image) return;
+      const transform = getComputedStyle(image).transform;
+      const matrix = new DOMMatrixReadOnly(
+        transform === "none" ? undefined : transform,
+      );
+      gsap.set(hero, {
+        scale: 1 + (matrix.a - 1) * framing.amount,
+        y: matrix.f * framing.amount,
+      });
+    };
+    const followsImage =
+      !target.blurred &&
+      box &&
+      image &&
+      Math.abs(image.offsetWidth - box.offsetWidth) < 2;
+
     const timeline = gsap.timeline({ onComplete: () => overlay.remove() });
     if (box) {
       const rect = box.getBoundingClientRect();
@@ -156,7 +230,18 @@ export function openCaseTransition({
         duration: 0.5,
         ease: EASE.out,
       });
+      if (followsImage)
+        timeline.to(
+          framing,
+          { amount: 1, duration: 0.5, ease: EASE.out, onUpdate: matchFraming },
+          0,
+        );
     }
-    timeline.to(overlay, { opacity: 0, duration: 0.6, ease: EASE.out });
+    timeline.to(overlay, {
+      opacity: 0,
+      duration: 0.6,
+      ease: EASE.out,
+      onUpdate: followsImage ? matchFraming : undefined,
+    });
   });
 }
