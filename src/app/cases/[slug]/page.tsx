@@ -28,7 +28,9 @@ export default async function ProjectPage({
 
   return (
     <>
-      <main id="conteudo" className="bg-black-graw">
+      {/* flow-root: the closing band's margin stays on the dark page instead
+          of showing the light body under it (phones). */}
+      <main id="conteudo" className="flow-root bg-black-graw">
         <ProjectDetailSection project={project} />
         <ProjectMoreSection project={project} />
       </main>
