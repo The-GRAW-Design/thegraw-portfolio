@@ -3,6 +3,7 @@
 import { useEffect, type RefObject } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { SwordMode } from "@/features/hero-sword/types";
 import type { DeviceTilt } from "@/hooks/use-device-tilt";
@@ -49,6 +50,25 @@ const WAKE_SPEED = 2600;
 
 const dockEase = gsap.parseEase(EASE.inOut);
 const Z_AXIS = new THREE.Vector3(0, 0, 1);
+
+/** Runs `callback` once the page has loaded and the browser has a moment. */
+function afterPageLoad(callback: () => void) {
+  let idle = 0;
+  let timer = 0;
+  const schedule = () => {
+    // Safari has no requestIdleCallback.
+    if (typeof window.requestIdleCallback === "function")
+      idle = window.requestIdleCallback(callback, { timeout: 1000 });
+    else timer = window.setTimeout(callback, 50);
+  };
+  if (document.readyState === "complete") schedule();
+  else window.addEventListener("load", schedule, { once: true });
+  return () => {
+    window.removeEventListener("load", schedule);
+    if (idle) window.cancelIdleCallback(idle);
+    window.clearTimeout(timer);
+  };
+}
 
 function setMode(stack: HTMLElement, mode: SwordMode) {
   stack.dataset.sword = mode;
@@ -126,11 +146,9 @@ export function useSwordScene(
     container.appendChild(canvas);
 
     const scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const room = new RoomEnvironment();
-    const environment = pmrem.fromScene(room, 0.04).texture;
-    // Set on each sword material once the model loads (see there).
-    room.dispose();
+    // The room the sword reflects, made once the model has loaded (see there).
+    let pmrem: THREE.PMREMGenerator | null = null;
+    let environment: THREE.Texture | null = null;
 
     // The light and the reflections turn with the slot angle, so the sword
     // looks the same lying or upright (the Figma uses one photo, rotated).
@@ -371,49 +389,64 @@ export function useSwordScene(
           },
         })
       : null;
-    const loader = new GLTFLoader();
-    loader
-      .loadAsync(asset("/models/sword.glb"))
-      .then((gltf) => {
-        if (disposed) {
-          disposeObject(gltf.scene);
-          return;
-        }
-        const anisotropy = renderer.capabilities.getMaxAnisotropy();
-        gltf.scene.traverse((object) => {
-          if (!(object instanceof THREE.Mesh)) return;
-          object.frustumCulled = false;
-          const material = object.material as THREE.MeshStandardMaterial;
-          [material.map, material.normalMap, material.roughnessMap].forEach(
-            (texture) => {
-              if (texture) texture.anisotropy = anisotropy;
-            },
-          );
-          // The room map is set on each material: three only applies
-          // `envMapIntensity` to a material's own map, not to the scene's.
-          // The hilt (grip, guard, ring, pommel) takes less of the room, so
-          // the key light shapes it with visible shade; the blade keeps the
-          // full reflection.
-          material.envMap = environment;
-          material.envMapIntensity = material.name.includes("Lamina")
-            ? 1
-            : HILT_REFLECTION;
-          materials.push(material);
-        });
-        // Centred between the tip and the pommel end.
-        gltf.scene.position.x = -MODEL_MID;
-        pivot.add(gltf.scene);
-        model = gltf.scene;
-        setMode(stack, "live");
-        fly();
-        updateLoop();
-      })
-      .catch(() => {
+    // The model loads after the page's own files, and its shaders compile
+    // in the background where the browser can (KHR_parallel_shader_compile),
+    // so neither holds up the page nor stalls a frame.
+    let pending: THREE.Object3D | null = null;
+    const prepare = async () => {
+      const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+      const gltf = await loader.loadAsync(asset("/models/sword.glb"));
+      if (disposed) {
+        disposeObject(gltf.scene);
+        return;
+      }
+      // Disposed with the scene if it goes before the model is ready.
+      pending = gltf.scene;
+      pmrem = new THREE.PMREMGenerator(renderer);
+      const room = new RoomEnvironment();
+      environment = pmrem.fromScene(room, 0.04).texture;
+      room.dispose();
+      const anisotropy = renderer.capabilities.getMaxAnisotropy();
+      gltf.scene.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        object.frustumCulled = false;
+        const material = object.material as THREE.MeshStandardMaterial;
+        [material.map, material.normalMap, material.roughnessMap].forEach(
+          (texture) => {
+            if (texture) texture.anisotropy = anisotropy;
+          },
+        );
+        // The room map is set on each material: three only applies
+        // `envMapIntensity` to a material's own map, not to the scene's.
+        // The hilt (grip, guard, ring, pommel) takes less of the room, so
+        // the key light shapes it with visible shade; the blade keeps the
+        // full reflection.
+        material.envMap = environment;
+        material.envMapIntensity = material.name.includes("Lamina")
+          ? 1
+          : HILT_REFLECTION;
+        materials.push(material);
+      });
+      // Centred between the tip and the pommel end.
+      gltf.scene.position.x = -MODEL_MID;
+      pivot.add(gltf.scene);
+      await renderer.compileAsync(scene, camera);
+      if (disposed) return;
+      pending = null;
+      model = gltf.scene;
+      setMode(stack, "live");
+      fly();
+      updateLoop();
+    };
+    const cancelPrepare = afterPageLoad(() => {
+      prepare().catch(() => {
         if (!disposed) setMode(stack, "static");
       });
+    });
 
     return () => {
       disposed = true;
+      cancelPrepare();
       gsap.ticker.remove(tick);
       flight?.kill();
       dockTrigger.kill();
@@ -423,8 +456,9 @@ export function useSwordScene(
       intersectionObserver.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       if (model) disposeObject(model);
-      environment.dispose();
-      pmrem.dispose();
+      if (pending) disposeObject(pending);
+      environment?.dispose();
+      pmrem?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
