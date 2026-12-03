@@ -39,6 +39,24 @@ export type PieceMotionFrame = {
 };
 
 /**
+ * The idle float of a piece, in px before `amplitude`: where it is `time`
+ * seconds into its float (at 0 before the motion starts).
+ */
+export function pieceFloat(
+  [seedX, seedY]: readonly [number, number],
+  time: number,
+): Point {
+  return {
+    x:
+      Math.sin(time * (0.3 + 0.5 * seedX) + Math.PI * 2 * seedX) *
+      (4 + 9 * seedX),
+    y:
+      Math.cos(time * (0.28 + 0.5 * seedY) + Math.PI * 2 * seedY) *
+      (4 + 9 * seedY),
+  };
+}
+
+/**
  * The motion of the collage pieces, as on julia-paternostro.com: they float,
  * follow the cursor (each at its depth and pace), back away from the hovered
  * one and make room while the cursor is over the main image. Returns a step
@@ -102,16 +120,9 @@ export function createPieceMotion(collage: CaseCollage) {
       const goalY = input.y * still * piece.depth * parallax;
       drift[index].x += (goalX - drift[index].x) * followX;
       drift[index].y += (goalY - drift[index].y) * followY;
-      const floatX =
-        still *
-        Math.sin(time * (0.3 + 0.5 * seedX) + Math.PI * 2 * seedX) *
-        (4 + 9 * seedX) *
-        amplitude;
-      const floatY =
-        still *
-        Math.cos(time * (0.28 + 0.5 * seedY) + Math.PI * 2 * seedY) *
-        (4 + 9 * seedY) *
-        amplitude;
+      const float = pieceFloat(piece.seed, time);
+      const floatX = still * float.x * amplitude;
+      const floatY = still * float.y * amplitude;
 
       // Away from the hovered piece, harder the closer it is.
       let pushX = 0;

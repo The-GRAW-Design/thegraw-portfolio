@@ -2,9 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useRef, useState, type MouseEvent } from "react";
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+} from "react";
 import { ComingSoon } from "@/components/ui/coming-soon";
-import { AnimatedContent } from "@/components/ui/react-bits/animated-content";
+import { EnterOnPaint } from "@/components/ui/enter-on-paint";
 import { CASE_COLLAGE, CASES_PAGE, SERVICE_TABS } from "@/constants/cases";
 import { getProjectHref, PROJECTS } from "@/constants/projects";
 import { Counter } from "@/components/ui/react-bits/counter";
@@ -24,10 +31,11 @@ import { useStepInput } from "@/hooks/use-step-input";
 import {
   createPieceMotion,
   MAIN_PARALLAX,
+  pieceFloat,
 } from "@/features/cases/utils/collage-motion";
 import { openCaseTransition } from "@/features/cases/utils/open-case-transition";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { DURATION, EASE, gsap, useGSAP } from "@/lib/gsap";
+import { DURATION, gsap, useGSAP } from "@/lib/gsap";
 import type { Project, ServiceId } from "@/types/project";
 import { cn } from "@/utils/cn";
 
@@ -49,6 +57,35 @@ const COLLAGE_BOX =
   "absolute top-[calc(50%-var(--u)*302)] left-[calc(50%-var(--u)*668)] aspect-[1276/655] w-[calc(var(--u)*1276)]";
 
 const pad = (value: number) => String(value).padStart(2, "0");
+
+/** A case's place in the stack: 0 on stage, ±1 the next and previous. */
+function stackOffset(index: number, position: number, count: number) {
+  const offset = (((index - position) % count) + count) % count;
+  return offset > count / 2 ? offset - count : offset;
+}
+
+/**
+ * Where a case rests before the frame loop takes over (first case on
+ * stage, no cursor): the page paints the stack in place, so nothing jumps
+ * once the scripts run.
+ */
+function restingSlide(index: number, count: number): CSSProperties {
+  const offset = stackOffset(index, 0, count);
+  const distance = Math.abs(offset);
+  return {
+    transform: `translate3d(0, calc(100svh * ${offset * STACK_GAP}), 0) scale(${1 - AWAY_SCALE * Math.min(distance, 1)})`,
+    visibility: distance > 1.25 ? "hidden" : "visible",
+  };
+}
+
+/** Where a piece rests before the frame loop: the start of its float. */
+function restingPiece(seed: readonly [number, number]) {
+  const { x, y } = pieceFloat(seed, 0);
+  return {
+    "--float-x": `${x.toFixed(2)}px`,
+    "--float-y": `${y.toFixed(2)}px`,
+  } as CSSProperties;
+}
 
 /**
  * Figma "Cases", with the mechanics of julia-paternostro.com: one case per
@@ -136,6 +173,8 @@ export function CasesShowcase() {
       const pointer = { x: 0, y: 0, clientX: 0, clientY: 0, inside: false };
       const smooth = { x: 0, y: 0 };
       const movePieces = createPieceMotion(CASE_COLLAGE);
+      /** The float starts where the page painted it (see `restingPiece`). */
+      let start: number | null = null;
 
       const onPointerMove = (event: PointerEvent) => {
         if (event.pointerType !== "mouse") return;
@@ -153,6 +192,7 @@ export function CasesShowcase() {
       };
 
       const tick = (time: number, deltaTime: number) => {
+        start ??= time;
         const frames = deltaTime / (1000 / 60);
         const follow = reducedMotion ? 1 : 1 - Math.pow(1 - FOLLOW, frames);
         position += (targetRef.current - position) * follow;
@@ -172,8 +212,7 @@ export function CasesShowcase() {
 
         slideRefs.current.forEach((slide, index) => {
           if (!slide) return;
-          let offset = (((index - position) % count) + count) % count;
-          if (offset > count / 2) offset -= count;
+          const offset = stackOffset(index, position, count);
           const distance = Math.abs(offset);
           const near = Math.max(0, 1 - distance);
           const x = MAIN_PARALLAX * smooth.x * near;
@@ -202,7 +241,7 @@ export function CasesShowcase() {
         }
         const offsets = movePieces({
           frames,
-          time,
+          time: time - start,
           still,
           input: pointer,
           cursor,
@@ -258,10 +297,10 @@ export function CasesShowcase() {
           aria-hidden
           draggable={false}
           className={cn(
-            "absolute will-change-transform",
+            "absolute will-change-transform motion-safe:[transform:translate3d(var(--float-x),var(--float-y),0)]",
             isActive && "pointer-events-auto",
           )}
-          style={collageBoxStyle(piece)}
+          style={{ ...collageBoxStyle(piece), ...restingPiece(piece.seed) }}
           onPointerEnter={(event) => {
             if (isActive && event.pointerType === "mouse") onPieceEnter(index);
           }}
@@ -297,14 +336,14 @@ export function CasesShowcase() {
       <h1 className="sr-only">{CASES_PAGE.title}</h1>
 
       {/* First load: the cases settle in from below, out of focus, and the
-          controls follow one by one (React Bits AnimatedContent). */}
-      <AnimatedContent
-        trigger="mount"
+          controls follow one by one (React Bits AnimatedContent, in CSS so
+          it plays as the page paints). */}
+      <EnterOnPaint
         distance={80}
         scale={0.94}
         blur={12}
         duration={DURATION.enterSlow}
-        ease={EASE.expo}
+        ease="expo"
         className="absolute inset-0"
       >
         {projects.map((project, index) => {
@@ -317,6 +356,7 @@ export function CasesShowcase() {
               }}
               aria-hidden={!isActive}
               className="pointer-events-none absolute inset-0 will-change-transform"
+              style={restingSlide(index, count)}
             >
               <div
                 ref={index === 0 ? boxRef : undefined}
@@ -351,17 +391,14 @@ export function CasesShowcase() {
             </div>
           );
         })}
-      </AnimatedContent>
+      </EnterOnPaint>
 
-      <AnimatedContent
-        trigger="mount"
-        selector="[data-cases-chrome]"
+      <EnterOnPaint
         distance={24}
         blur={8}
         delay={0.3}
         stagger={0.08}
         duration={DURATION.enter}
-        ease={EASE.out}
         className="pointer-events-none absolute inset-0"
       >
         {/* Under the header row on desktop, where its logo now sits in the
@@ -369,7 +406,6 @@ export function CasesShowcase() {
         <div
           role="group"
           aria-label="Serviços"
-          data-cases-chrome
           className="pointer-events-auto absolute top-72 left-1/2 flex -translate-x-1/2 gap-8 lg:top-108 lg:gap-12"
         >
           {SERVICE_TABS.map((tab) => {
@@ -399,7 +435,6 @@ export function CasesShowcase() {
 
         <p
           aria-live="polite"
-          data-cases-chrome
           className="absolute bottom-96 left-16 text-index uppercase lg:top-[calc(50%-var(--u)*7.5)] lg:bottom-auto lg:left-62 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:-rotate-90"
         >
           <span className="sr-only">Case atual: </span>
@@ -407,7 +442,6 @@ export function CasesShowcase() {
         </p>
 
         <div
-          data-cases-chrome
           className="absolute right-16 bottom-80 flex w-44 flex-col items-center gap-7.25 text-center text-counter lg:top-1/2 lg:right-47 lg:bottom-auto lg:-translate-y-1/2"
         >
           {/* The case number rolls like an odometer (React Bits Counter). */}
@@ -424,7 +458,6 @@ export function CasesShowcase() {
         <button
           ref={viewMoreRef}
           type="button"
-          data-cases-chrome
           aria-haspopup="dialog"
           aria-expanded={drawerOpen}
           className="group pointer-events-auto absolute bottom-32 left-1/2 -translate-x-1/2 text-more lg:bottom-42"
@@ -435,7 +468,7 @@ export function CasesShowcase() {
             <span className="absolute inset-x-0 -bottom-2 h-px origin-left scale-x-0 bg-current transition-transform duration-300 ease-power3 group-hover:scale-x-100" />
           </span>
         </button>
-      </AnimatedContent>
+      </EnterOnPaint>
 
       <CasesDrawer
         open={drawerOpen}
