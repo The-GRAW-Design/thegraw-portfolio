@@ -1,5 +1,9 @@
 import localFont from "next/font/local";
 
+// Only the fonts of the site 2.0 pages (Pirata One, Google Sans Flex) are
+// preloaded; SF Pro and Seagram stay available but load only where some text
+// still uses them, instead of on every page.
+
 // SF Pro Display: Light (300) and Semibold (600) were not supplied, so the
 // browser falls back to the nearest available weight for those.
 export const sfPro = localFont({
@@ -22,6 +26,7 @@ export const sfPro = localFont({
   ],
   variable: "--font-sf-pro",
   display: "swap",
+  preload: false,
 });
 
 export const seagram = localFont({
@@ -30,6 +35,7 @@ export const seagram = localFont({
   style: "normal",
   variable: "--font-seagram",
   display: "swap",
+  preload: false,
 });
 
 // Site 2.0 (Figma home): Pirata One for the blackletter headlines and

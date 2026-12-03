@@ -3,8 +3,11 @@
   "version": "1.2.0",
   "private": true,
   "scripts": {
+    "predev": "node image-variants.mjs",
     "dev": "next dev",
+    "prebuild": "node image-variants.mjs",
     "build": "next build",
+    "images": "node image-variants.mjs",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
@@ -33,6 +36,7 @@
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "shadcn": "^4.23.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

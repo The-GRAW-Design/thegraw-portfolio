@@ -3,7 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type KeyboardEvent, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { ShuffleText } from "@/components/ui/shuffle-text";
 import { CONTACT_LINK, NAV_LINKS } from "@/constants/navigation";
@@ -106,6 +112,10 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
   const pathname = usePathname();
   const { contextSafe } = useGSAP({ scope: rootRef });
   useMenuKnockout(rootRef, open);
+  // The thumbnails' posters load the first time the menu opens, not with
+  // every page.
+  const [opened, setOpened] = useState(open);
+  if (open && !opened) setOpened(true);
 
   // The video thumbnails only load and play while the menu is open (they
   // stay on their first frame without motion).
@@ -235,7 +245,7 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
                         loop
                         playsInline
                         preload="none"
-                        poster={link.video.poster}
+                        poster={opened ? link.video.poster : undefined}
                         className="absolute inset-0 size-full object-cover"
                       >
                         <source src={link.video.src} type="video/mp4" />

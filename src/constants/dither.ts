@@ -45,11 +45,13 @@ export const HERO_DITHER: DitherPreset = {
  * The video already carries its colors, so only the dither applies (same
  * Bayer 16x16, 7 levels, pixel size 1): no gradient map, neutral brightness
  * and contrast. The 16:9 video covers the screen; its first frame is the
- * still for the static fallback.
+ * still it starts from (and the static fallback). AV1 where the browser
+ * plays it (a third of the H.264 file, 47 dB from it).
  */
 export const HERO_VIDEO_DITHER: DitherPreset = {
   src: asset("/images/home/hero-video-poster.webp"),
   video: asset("/videos/hero-fluid-loop.mp4"),
+  videoAv1: asset("/videos/hero-fluid-loop-av1.mp4"),
   pixelSize: 1,
   quantize: "ordered",
   levels: 7,

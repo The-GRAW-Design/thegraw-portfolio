@@ -1,10 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useRef } from "react";
 import { useWebGLSupport } from "@/features/dither-image/hooks/use-webgl-support";
 import type { DitherImageProps } from "@/features/dither-image/types";
 import { FULL_FRAME } from "@/features/dither-image/utils/frame";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useNearViewport } from "@/hooks/use-near-viewport";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/utils/cn";
 import { DESKTOP_QUERY } from "@/constants/breakpoints";
@@ -30,6 +32,7 @@ const DitherFallback = dynamic(
  * constant motion in WebGL; a static 2D-canvas render is used without WebGL2
  * or with reduced motion.
  * Fills its positioned parent, whose background shows until the image forms.
+ * Nothing loads until the scroll comes within a screen of it.
  */
 export function DitherImage({
   src,
@@ -55,6 +58,8 @@ export function DitherImage({
   coveredBy,
   className,
 }: DitherImageProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const near = useNearViewport(rootRef, { section: true });
   const webgl = useWebGLSupport();
   const reducedMotion = useReducedMotion();
   const desktop = useMediaQuery(DESKTOP_QUERY);
@@ -76,6 +81,7 @@ export function DitherImage({
 
   return (
     <div
+      ref={rootRef}
       role={alt ? "img" : undefined}
       aria-label={alt}
       aria-hidden={alt ? undefined : true}
@@ -84,7 +90,7 @@ export function DitherImage({
         className,
       )}
     >
-      {webgl === null ? null : webgl && !reducedMotion ? (
+      {webgl === null || !near ? null : webgl && !reducedMotion ? (
         <DitherCanvas
           {...options}
           video={video}
