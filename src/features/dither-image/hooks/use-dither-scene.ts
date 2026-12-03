@@ -465,6 +465,7 @@ export function useDitherScene(
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       updateLoop();
+      startVideoWhenDue();
     });
     intersectionObserver.observe(container);
 
@@ -493,8 +494,9 @@ export function useDitherScene(
     };
 
     // A video plays from its still (`src`, its first frame), which forms the
-    // image at once; the video itself starts loading after the page has, so
-    // its megabytes never hold up the page's own files.
+    // image at once; the video itself starts loading once the page has loaded
+    // and the image is on screen, so its megabytes never hold up the page's
+    // own files nor load for a panel nobody reaches.
     const startVideo = (url: string) => {
       // Muted and inline, so browsers let it play on its own.
       const element = document.createElement("video");
@@ -544,10 +546,16 @@ export function useDitherScene(
         // Leave the container background visible if the image fails.
       });
 
+    let pageLoaded = false;
+    function startVideoWhenDue() {
+      if (video && pageLoaded && visible && !player && !disposed)
+        startVideo(video);
+    }
     let videoTimer = 0;
     const onPageLoad = () => {
       videoTimer = window.setTimeout(() => {
-        if (video && !disposed) startVideo(video);
+        pageLoaded = true;
+        startVideoWhenDue();
       }, 0);
     };
     if (video) {
