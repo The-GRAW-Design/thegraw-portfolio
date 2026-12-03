@@ -25,6 +25,10 @@ import {
 } from "@/features/dither-image/utils/palette";
 import { gsap } from "@/lib/gsap";
 import { loadImageTexture, releaseTexture } from "@/lib/three-image-texture";
+import {
+  FRAME_SLACK_SECONDS,
+  TOUCH_FRAME_SECONDS,
+} from "@/constants/frame-rate";
 
 const MAX_DPR = 2;
 /** AV1, Main profile, level 5.0, 10-bit: the 2560×1440 video encodes. */
@@ -54,6 +58,12 @@ const VARIANT_PHASES = [
 ] as const;
 /** The motion re-renders this many times per second when nothing else moves. */
 const TICKS_PER_SECOND = 24;
+/**
+ * Weakest disturbance that moves a cell: below it the push stays under a
+ * pixel (the sword's idle float stirs it at ~0.002), so it is left out
+ * instead of drawing every frame for no visible change.
+ */
+const WAKE_MIN = 0.005;
 
 /** Uniforms driven by GSAP (entry, scroll, cursor). */
 export type DitherUniforms = {
@@ -90,6 +100,35 @@ type DitherSceneOptions = {
   /** Read every frame: cells pushed away from a moving segment. */
   disturbance?: DitherDisturbance;
 };
+
+/**
+ * The AV1 file where the browser plays it, except on a touch screen that
+ * would decode it in software: there it costs the phone more (processor,
+ * battery) than the larger H.264 file, which every phone decodes in hardware.
+ */
+async function videoSource(
+  element: HTMLVideoElement,
+  url: string,
+  av1: string | undefined,
+) {
+  if (!av1 || !element.canPlayType(AV1_VIDEO_TYPE)) return url;
+  if (window.matchMedia("(pointer: fine)").matches) return av1;
+  try {
+    const info = await navigator.mediaCapabilities?.decodingInfo({
+      type: "file",
+      video: {
+        contentType: AV1_VIDEO_TYPE,
+        width: 1920,
+        height: 1080,
+        bitrate: 3_000_000,
+        framerate: 30,
+      },
+    });
+    return info?.powerEfficient ? av1 : url;
+  } catch {
+    return url;
+  }
+}
 
 function createBayerTexture() {
   const texture = new THREE.DataTexture(
@@ -320,7 +359,10 @@ export function useDitherScene(
     const wake = presentMaterial.uniforms;
     const readDisturbance = () => {
       const source = disturbanceRef.current;
-      if (!source || (source.strength < 0.001 && source.ringStrength < 0.001)) {
+      if (
+        !source ||
+        (source.strength < WAKE_MIN && source.ringStrength < WAKE_MIN)
+      ) {
         wake.uWake.value = 0;
         wake.uWakeRingStrength.value = 0;
         return "";
@@ -353,6 +395,8 @@ export function useDitherScene(
     // or the video shows a new frame (baked again first).
     let lastTick = -1;
     let lastState = "";
+    let lastPresent = -Infinity;
+    const touch = !window.matchMedia("(pointer: fine)").matches;
     const tick = (_time: number, deltaTime: number) => {
       const time = (presentMaterial.uniforms.uTime.value += deltaTime / 1000);
       if (player && followClock) {
@@ -375,6 +419,14 @@ export function useDitherScene(
         readDisturbance(),
       ].join();
       if (motionTick === lastTick && state === lastState) return;
+      // Touch screens: at most ~60 frames a second (the change draws on a
+      // later tick).
+      if (
+        touch &&
+        time - lastPresent < TOUCH_FRAME_SECONDS - FRAME_SLACK_SECONDS
+      )
+        return;
+      lastPresent = time;
       lastTick = motionTick;
       lastState = state;
       present();
@@ -460,8 +512,9 @@ export function useDitherScene(
       element.playsInline = true;
       element.preload = "auto";
       element.crossOrigin = "anonymous";
-      element.src =
-        videoAv1 && element.canPlayType(AV1_VIDEO_TYPE) ? videoAv1 : url;
+      void videoSource(element, url, videoAv1).then((chosen) => {
+        if (!disposed) element.src = chosen;
+      });
       player = element;
       followClock = !("requestVideoFrameCallback" in element);
       if (!followClock) {
