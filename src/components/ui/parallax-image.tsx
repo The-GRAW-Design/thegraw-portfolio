@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef, type CSSProperties } from "react";
+import { DESKTOP_QUERY } from "@/constants/breakpoints";
 import { EASE, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { cn } from "@/utils/cn";
 
@@ -15,14 +16,17 @@ type ParallaxImageProps = {
   sizes?: string;
   /** Above the fold: loaded first, at high priority (`preload`). */
   priority?: boolean;
+  /** On the first screen on phones only: loaded right away, not lazily. */
+  eager?: boolean;
   /** Travel in percent of the image height. */
   amount?: number;
   /**
    * Entrance: the image starts zoomed in and settles into its frame, on load
    * or once it scrolls into view; `paint`: as the page paints, in CSS, for
-   * the first screen (same zoom and timing, see `--animate-settle`).
+   * the first screen (same zoom and timing, see `--animate-settle`), and
+   * `paint-on-phone` in the mobile layout only (on scroll elsewhere).
    */
-  settle?: "load" | "scroll" | "paint";
+  settle?: "load" | "scroll" | "paint" | "paint-on-phone";
 };
 
 /** Zoom the image settles from, and how long it takes. */
@@ -46,6 +50,7 @@ export function ParallaxImage({
   imageClassName,
   sizes = "100vw",
   priority = false,
+  eager = false,
   amount = 5,
   settle,
 }: ParallaxImageProps) {
@@ -56,48 +61,57 @@ export function ParallaxImage({
   useGSAP(
     () => {
       const media = gsap.matchMedia();
-      media.add("(prefers-reduced-motion: no-preference)", () => {
-        const drift = gsap.fromTo(
-          "img",
-          { yPercent: -amount, scale: driftScale },
-          { yPercent: amount, ease: "none", paused: true },
-        );
-        // Follows the scroll (as a scrub), blended in from the middle.
-        let blend = 0;
-        const follow = (progress: number) =>
-          drift.progress(0.5 + (progress - 0.5) * blend);
-        const scroll = ScrollTrigger.create({
-          trigger: wrapperRef.current,
-          start: "top bottom",
-          end: "bottom top",
-          onUpdate: (self) => follow(self.progress),
-          onRefresh: (self) => follow(self.progress),
-        });
-        follow(scroll.progress);
-        const catchUp = (_time: number, deltaTime: number) => {
-          const frames = Math.min(deltaTime / (1000 / 60), MAX_FRAMES);
-          blend += (1 - blend) * (1 - Math.pow(1 - CATCH_UP, frames));
-          if (blend > 0.999) {
-            blend = 1;
-            gsap.ticker.remove(catchUp);
-          }
+      media.add(
+        {
+          motion: "(prefers-reduced-motion: no-preference)",
+          desktop: DESKTOP_QUERY,
+        },
+        (context) => {
+          const { motion, desktop } = context.conditions ?? {};
+          if (!motion) return;
+          const drift = gsap.fromTo(
+            "img",
+            { yPercent: -amount, scale: driftScale },
+            { yPercent: amount, ease: "none", paused: true },
+          );
+          // Follows the scroll (as a scrub), blended in from the middle.
+          let blend = 0;
+          const follow = (progress: number) =>
+            drift.progress(0.5 + (progress - 0.5) * blend);
+          const scroll = ScrollTrigger.create({
+            trigger: wrapperRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            onUpdate: (self) => follow(self.progress),
+            onRefresh: (self) => follow(self.progress),
+          });
           follow(scroll.progress);
-        };
-        gsap.ticker.add(catchUp);
+          const catchUp = (_time: number, deltaTime: number) => {
+            const frames = Math.min(deltaTime / (1000 / 60), MAX_FRAMES);
+            blend += (1 - blend) * (1 - Math.pow(1 - CATCH_UP, frames));
+            if (blend > 0.999) {
+              blend = 1;
+              gsap.ticker.remove(catchUp);
+            }
+            follow(scroll.progress);
+          };
+          gsap.ticker.add(catchUp);
 
-        // On its own layer, so it adds to the parallax instead of fighting it.
-        if (settle === "load" || settle === "scroll")
-          gsap.from("[data-parallax-settle]", {
-            scale: SETTLE_SCALE,
-            duration: SETTLE_DURATION,
-            ease: EASE.expo,
-            scrollTrigger:
-              settle === "scroll"
+          // On its own layer, so it adds to the parallax instead of fighting it.
+          const onScroll =
+            settle === "scroll" || (settle === "paint-on-phone" && desktop);
+          if (settle === "load" || onScroll)
+            gsap.from("[data-parallax-settle]", {
+              scale: SETTLE_SCALE,
+              duration: SETTLE_DURATION,
+              ease: EASE.expo,
+              scrollTrigger: onScroll
                 ? { trigger: wrapperRef.current, start: "top 90%", once: true }
                 : undefined,
-          });
-        return () => gsap.ticker.remove(catchUp);
-      });
+            });
+          return () => gsap.ticker.remove(catchUp);
+        },
+      );
       return () => media.revert();
     },
     { scope: wrapperRef },
@@ -114,6 +128,7 @@ export function ParallaxImage({
           "absolute inset-0",
           settle && "will-change-transform",
           settle === "paint" && "motion-safe:animate-settle",
+          settle === "paint-on-phone" && "max-lg:motion-safe:animate-settle",
         )}
       >
         <Image
@@ -123,6 +138,7 @@ export function ParallaxImage({
           sizes={sizes}
           preload={priority}
           fetchPriority={priority ? "high" : undefined}
+          loading={eager ? "eager" : undefined}
           className={cn(
             "object-cover will-change-transform motion-safe:[transform:scale(var(--drift-scale))]",
             imageClassName,
