@@ -44,6 +44,8 @@ export interface AnimatedContentProps extends Omit<
   stagger?: number;
   staggerFrom?: AnimatedContentStaggerFrom;
   trigger?: "scroll" | "mount";
+  /** Media query the entrance runs in (all by default); elsewhere it is left to CSS. */
+  media?: string;
   once?: boolean;
   scrub?: boolean | number;
   disappearAfter?: number;
@@ -90,6 +92,7 @@ export const AnimatedContent = ({
   stagger = 0,
   staggerFrom = "start",
   trigger = "scroll",
+  media = "all",
   once = true,
   scrub = false,
   disappearAfter = 0,
@@ -120,7 +123,8 @@ export const AnimatedContent = ({
     const reduce =
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia(el);
+    mm.add(media, () => {
       const picked = selector ? Array.from(el.querySelectorAll(selector)) : [];
       // With a selector, its matches or else the wrapper itself.
       const targets: Element[] = picked.length
@@ -244,9 +248,9 @@ export const AnimatedContent = ({
               tl.reverse();
             },
       });
-    }, el);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, [
     selector,
     container,
@@ -267,6 +271,7 @@ export const AnimatedContent = ({
     stagger,
     staggerFrom,
     trigger,
+    media,
     once,
     scrub,
     disappearAfter,

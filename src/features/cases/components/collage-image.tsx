@@ -24,7 +24,10 @@ export function collageBoxStyle(
 type CollageImageProps = {
   src: string;
   alt?: string;
+  /** Loaded first, from the page head (`preload`). */
   priority?: boolean;
+  /** The first screen's main image: ahead of the scripts too. */
+  fetchPriority?: "high";
   sizes?: string;
   className?: string;
 };
@@ -33,7 +36,8 @@ type CollageImageProps = {
 export function CollageImage({
   src,
   alt = "",
-  priority,
+  priority = false,
+  fetchPriority,
   sizes = "(min-width: 1024px) 50vw, 70vw",
   className,
 }: CollageImageProps) {
@@ -41,7 +45,8 @@ export function CollageImage({
     <Image
       src={src}
       alt={alt}
-      priority={priority}
+      preload={priority}
+      fetchPriority={fetchPriority}
       fill
       sizes={sizes}
       draggable={false}

@@ -22,7 +22,15 @@ const BOX = { width: 1763, height: 1017 } as const;
 const mediaKey = (media: ProjectMedia) => media.src ?? media.logo.layers[0].src;
 
 /** Boxes side by side, sized by their aspect so they share one height. */
-function GalleryRow({ row, priority }: { row: ProjectRow; priority: boolean }) {
+function GalleryRow({
+  row,
+  priority,
+  onPhoneScreen,
+}: {
+  row: ProjectRow;
+  priority: boolean;
+  onPhoneScreen: boolean;
+}) {
   return (
     <div className="flex gap-7.25 lg:gap-36">
       {row.row.map((media) => (
@@ -35,6 +43,7 @@ function GalleryRow({ row, priority }: { row: ProjectRow; priority: boolean }) {
             sizes={GALLERY_SIZES.row}
             className="p-0 lg:p-0"
             priority={priority}
+            onPhoneScreen={onPhoneScreen}
           />
         </div>
       ))}
@@ -105,14 +114,20 @@ export function ProjectDetailSection({ project }: ProjectDetailSectionProps) {
               key={"row" in item ? mediaKey(item.row[0]) : mediaKey(item)}
               data-project-hero={index === 0 ? "" : undefined}
             >
+              {/* Phones show the second box on the first screen too. */}
               {"row" in item ? (
-                <GalleryRow row={item} priority={index === 0} />
+                <GalleryRow
+                  row={item}
+                  priority={index === 0}
+                  onPhoneScreen={index === 1}
+                />
               ) : (
                 <GalleryImage
                   media={item}
                   sizes={GALLERY_SIZES.single}
                   className="p-0 lg:p-0"
                   priority={index === 0}
+                  onPhoneScreen={index === 1}
                 />
               )}
             </div>
@@ -126,7 +141,7 @@ export function ProjectDetailSection({ project }: ProjectDetailSectionProps) {
                 priority
               />
             )}
-            <Reveal wipe="up">
+            <Reveal wipe="up" onPaint={!project.logo}>
               <div
                 data-project-hero
                 className="relative w-full overflow-hidden"

@@ -9,8 +9,16 @@ type GalleryImageProps = {
   sizes?: string;
   /** Classes of the frame around the box (its Figma padding). */
   className?: string;
-  /** The first box of the page: its image loads first. */
+  /**
+   * The first box of the page: its image loads first, and it enters as the
+   * page paints instead of once the scripts run.
+   */
   priority?: boolean;
+  /**
+   * The next box, also on the first screen in the mobile layout: there it
+   * loads right away and enters as the page paints (on scroll elsewhere).
+   */
+  onPhoneScreen?: boolean;
 };
 
 /** A logo centered on its panel, drawn from its Figma layers. */
@@ -48,10 +56,12 @@ export function GalleryImage({
   sizes = "(min-width: 1024px) 80vw, 100vw",
   className,
   priority = false,
+  onPhoneScreen = false,
 }: GalleryImageProps) {
   return (
     <Reveal
       wipe="up"
+      onPaint={priority || (onPhoneScreen && "phone")}
       className={cn("p-10 lg:p-11", className, media.flush && "lg:pr-0")}
     >
       <div
@@ -66,7 +76,10 @@ export function GalleryImage({
             alt=""
             sizes={sizes}
             priority={priority}
-            settle="scroll"
+            eager={onPhoneScreen}
+            settle={
+              priority ? "paint" : onPhoneScreen ? "paint-on-phone" : "scroll"
+            }
           />
         )}
       </div>
