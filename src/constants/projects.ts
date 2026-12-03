@@ -195,6 +195,8 @@ const ALL_PROJECTS: readonly Project[] = [
     category: "brand identy",
     services: ["branding"],
     cover: cover("allce"),
+    // The hat and the shirt, not the shirt alone.
+    cardPosition: "object-[50%_15%]",
     hero: hero("allce"),
     collage: {
       main: asset("/images/projects/allce/wall.avif"),
@@ -712,6 +714,8 @@ const ALL_PROJECTS: readonly Project[] = [
     category: "brand identy",
     services: ["branding"],
     cover: cover("tati-hotelzinho-pet"),
+    // The dog and the headline of the poster.
+    cardPosition: "object-[50%_35%]",
     hero: { src: asset("/images/projects/tati-hotelzinho-pet/hero-dog.avif") },
     // Figma "Projeto" variant "Projeto 3".
     collage: figmaCollage("tati-hotelzinho-pet"),
