@@ -21,38 +21,29 @@ export function DotCursor() {
     const media = window.matchMedia("(hover: hover) and (pointer: fine)");
     if (!dot) return;
 
-    let x = 0;
-    let y = 0;
-    let frame = 0;
     let shown = false;
     let active = false;
 
-    // Clickable or not, from what is under the dot: also after a scroll,
-    // when the page has moved under a still mouse.
-    const look = () => {
-      frame = 0;
-      if (!shown) return;
-      const top = document.elementFromPoint(x, y);
-      const next = top?.closest(INTERACTIVE) != null;
+    // Clickable or not, from what the pointer enters (the browser also
+    // tells when the page scrolls under a still mouse): no hit test on
+    // every frame.
+    const onOver = (event: PointerEvent) => {
+      const target = event.target;
+      const next =
+        target instanceof Element && target.closest(INTERACTIVE) !== null;
       if (next === active) return;
       active = next;
       dot.toggleAttribute("data-active", active);
     };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(look);
-    };
 
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
-      x = event.clientX;
-      y = event.clientY;
       // Where the mouse is, right away (no easing: it is the cursor).
-      dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      dot.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
       if (!shown) {
         shown = true;
         dot.setAttribute("data-shown", "");
       }
-      schedule();
     };
     const onLeave = () => {
       shown = false;
@@ -69,7 +60,7 @@ export function DotCursor() {
       window.addEventListener("pointerdown", onDown, { passive: true });
       window.addEventListener("pointerup", onUp, { passive: true });
       window.addEventListener("pointercancel", onUp, { passive: true });
-      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("pointerover", onOver, { passive: true });
       document.documentElement.addEventListener("pointerleave", onLeave);
     };
     const stop = () => {
@@ -78,10 +69,8 @@ export function DotCursor() {
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
-      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("pointerover", onOver);
       document.documentElement.removeEventListener("pointerleave", onLeave);
-      cancelAnimationFrame(frame);
-      frame = 0;
       onLeave();
       onUp();
     };

@@ -107,6 +107,21 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
   const { contextSafe } = useGSAP({ scope: rootRef });
   useMenuKnockout(rootRef, open);
 
+  // The video thumbnails only load and play while the menu is open (they
+  // stay on their first frame without motion).
+  useEffect(() => {
+    const videos = Array.from(
+      rootRef.current?.querySelectorAll<HTMLVideoElement>(
+        "video[data-menu-video]",
+      ) ?? [],
+    );
+    videos.forEach((video) => {
+      video.muted = true;
+      if (open && !reducedMotion) video.play().catch(() => {});
+      else video.pause();
+    });
+  }, [open, reducedMotion]);
+
   useEffect(() => {
     if (open === wasOpenRef.current) return;
     wasOpenRef.current = open;
@@ -213,13 +228,27 @@ export function SiteMenu({ open, onClose, returnFocusRef }: SiteMenuProps) {
                     aria-hidden
                     className="relative hidden h-112 w-0 shrink-0 overflow-hidden rounded-[calc(var(--spacing)*4.8)] transition-[width] duration-800 ease-menu-visual group-hover:w-168 group-focus-visible:w-168 lg:mr-8 lg:block"
                   >
-                    <Image
-                      src={link.visual}
-                      alt=""
-                      fill
-                      sizes="(min-width: 64rem) 9vw, 67px"
-                      className="object-cover"
-                    />
+                    {link.video ? (
+                      <video
+                        data-menu-video
+                        muted
+                        loop
+                        playsInline
+                        preload="none"
+                        poster={link.video.poster}
+                        className="absolute inset-0 size-full object-cover"
+                      >
+                        <source src={link.video.src} type="video/mp4" />
+                      </video>
+                    ) : (
+                      <Image
+                        src={link.visual}
+                        alt=""
+                        fill
+                        sizes="(min-width: 64rem) 9vw, 67px"
+                        className="object-cover"
+                      />
+                    )}
                   </span>
                   <span className={WORD_CLIP}>
                     <span data-menu-link className={WORD}>

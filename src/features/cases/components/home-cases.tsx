@@ -14,10 +14,7 @@ import {
   COLLAGE_SIZE_MOBILE,
 } from "@/features/cases/components/collage-image";
 import { SwapText } from "@/features/cases/components/swap-text";
-import {
-  REST_OPACITY,
-  usePieceVisibility,
-} from "@/features/cases/hooks/use-piece-visibility";
+import { usePieceVisibility } from "@/features/cases/hooks/use-piece-visibility";
 import {
   createPieceMotion,
   MAIN_PARALLAX,
@@ -110,6 +107,9 @@ export function HomeCases({ band }: HomeCasesProps) {
     activeIndex: active,
     caseKey: String(active),
     reducedMotion,
+    // Fully opaque at rest on the home (asked on 2026-12-02); the cases
+    // page keeps them a little see-through.
+    restOpacity: 1,
   });
 
   // A plain click opens the case with the image growing into its hero.
@@ -351,7 +351,6 @@ export function HomeCases({ band }: HomeCasesProps) {
               (innerRefs.current[slideIndex] ??= [])[index] = element;
             }}
             className="absolute inset-0 overflow-hidden"
-            style={{ opacity: REST_OPACITY }}
           >
             <CollageImage
               src={images[index]}

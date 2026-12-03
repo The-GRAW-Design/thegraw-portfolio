@@ -160,20 +160,28 @@ export const STUDIO_DITHER: DitherPreset = {
 };
 
 /**
- * Site 2.0 studio panels (Figma "Frame 35052/35053/35054", 1920×1069; phones
- * 393×852 side by side, each image in a 396px box at x −2): gradient maps
- * with Figma's own scatter per frame, no pixelation.
+ * Site 2.0 studio panels (Figma "Frame 35052/35053/35054", 1920×1069):
+ * gradient maps with Figma's own scatter per frame, no pixelation.
+ *
+ * The client's videos of the studio panels (asked on 2026-12-02, Propósito's
+ * later that day), made from the rendered panels and upscaled to 2560×1440
+ * (Real-ESRGAN): already in the palette's colors, so the effect reads their
+ * place on the ramp back from their color (`rampSource`) and adds its pixels
+ * (scatter, motion) as it did on the images. The still is the video's first
+ * frame.
  */
-const STUDIO_PANEL_MOBILE: DitherFrame = {
-  x: -0.00509,
-  y: 0,
-  width: 1.00763,
-  height: 0.99883,
-};
+const studioVideo = (name: string) => ({
+  src: asset(`/images/studio/${name}-video-poster.webp`),
+  video: asset(`/videos/studio-${name}.mp4`),
+  videoAv1: asset(`/videos/studio-${name}-av1.mp4`),
+  rampSource: true,
+  frame: COVER_FRAME,
+  mobileFrame: COVER_FRAME,
+});
 
 /** Propósito: the serpent mapped #151515 → #0d0d0d (56.25%) → RED GRAW. */
 export const STUDIO_PURPOSE_DITHER: DitherPreset = {
-  src: asset("/images/studio/purpose.webp"),
+  ...studioVideo("purpose"),
   palette: [
     { token: "soot", position: 0 },
     { token: "night", position: 0.5625 },
@@ -184,14 +192,11 @@ export const STUDIO_PURPOSE_DITHER: DitherPreset = {
   scatter: 0.187,
   mobileScatter: 0.053,
   quantize: "none",
-  frame: COVER_FRAME,
-  // 396×976 on phones: taller than the panel.
-  mobileFrame: { ...STUDIO_PANEL_MOBILE, height: 1.14554 },
 };
 
 /** Pilares: the crows mapped #151515 → RED GRAW (56.25%) → #1f1f1f. */
 export const STUDIO_PILLARS_DITHER: DitherPreset = {
-  src: asset("/images/studio/pillars.webp"),
+  ...studioVideo("pillars"),
   palette: [
     { token: "soot", position: 0 },
     { token: "red-graw", position: 0.5625 },
@@ -199,16 +204,18 @@ export const STUDIO_PILLARS_DITHER: DitherPreset = {
   ],
   pixelSize: 1,
   offset: -0.15,
+  // Figma's scatter, but on the video it lit too many red specks on the
+  // dark parts (asked on 2026-12-02): only a third of it may brighten a
+  // cell, the dark specks on the red stay as strong.
   scatter: 0.382,
+  scatterLift: 0.35,
   mobileScatter: 0.174,
   quantize: "none",
-  frame: COVER_FRAME,
-  mobileFrame: STUDIO_PANEL_MOBILE,
 };
 
 /** Fundamentos: the rider mapped #060606 → #2c2c2c → #999999, no offset. */
 export const STUDIO_FOUNDATIONS_DITHER: DitherPreset = {
-  src: asset("/images/studio/foundations.webp"),
+  ...studioVideo("foundations"),
   palette: [
     { token: "abyss", position: 0 },
     { token: "slate", position: 0.5 },
@@ -218,9 +225,6 @@ export const STUDIO_FOUNDATIONS_DITHER: DitherPreset = {
   scatter: 0.3,
   mobileScatter: 0.079,
   quantize: "none",
-  // 2954×1378 at (-803.5, -250) in the 1920×1069 frame.
-  frame: { x: -0.4185, y: -0.234, width: 1.5385, height: 1.2894 },
-  mobileFrame: STUDIO_PANEL_MOBILE,
 };
 
 /**

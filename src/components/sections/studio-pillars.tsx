@@ -26,6 +26,12 @@ const SLIDE = 1.1;
  * edge, so they look already there, uncovered.
  */
 const FACE_DRIFT = 13;
+/**
+ * Where a panel waits while another one is on screen: off to the right,
+ * clear of the edge (one just touching it still counts as on screen, and
+ * its picture would keep playing).
+ */
+const PARKED = 110;
 /** How far a panel's words rise as they come in, in px. */
 const WORDS_RISE = 60;
 
@@ -63,7 +69,7 @@ export function StudioPillars() {
       panels.forEach((panel, index) =>
         gsap.set(panel, {
           visibility: "visible",
-          xPercent: index === 0 ? 0 : 100,
+          xPercent: index === 0 ? 0 : PARKED,
           zIndex: index === 0 ? 1 : 0,
         }),
       );
@@ -111,7 +117,7 @@ export function StudioPillars() {
               defaults: { duration: SLIDE, ease: EASE.inOut },
               onComplete: () => {
                 // Done: the panel left behind waits off screen again.
-                gsap.set(panels[from], { xPercent: 100, zIndex: 0 });
+                gsap.set(panels[from], { xPercent: PARKED, zIndex: 0 });
                 gsap.set(panels[to], { zIndex: 1 });
                 gsap.set(panels, { clearProps: "clipPath" });
                 gsap.set(faces, { xPercent: 0 });
@@ -153,6 +159,8 @@ export function StudioPillars() {
             )}
           >
             <div data-face className="absolute inset-0">
+              {/* Pilares and Fundamentos run the client's videos through
+                  the same effect (see their presets). */}
               <DitherImage {...DITHER[section.id]} animation="scroll" />
 
               {/* Phones: title over text at the panel's left; desktop: the

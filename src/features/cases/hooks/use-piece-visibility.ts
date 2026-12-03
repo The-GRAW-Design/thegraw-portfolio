@@ -18,6 +18,8 @@ type PieceVisibilityOptions = {
   /** Changes whenever a new case takes the stage. */
   caseKey: string;
   reducedMotion: boolean;
+  /** Opacity of the resting pieces (`REST_OPACITY` unless given). */
+  restOpacity?: number;
 };
 
 /**
@@ -30,6 +32,7 @@ export function usePieceVisibility({
   activeIndex,
   caseKey,
   reducedMotion,
+  restOpacity = REST_OPACITY,
 }: PieceVisibilityOptions) {
   /** The hovered piece, which pushes the others away. */
   const repelRef = useRef<number | null>(null);
@@ -41,7 +44,7 @@ export function usePieceVisibility({
     if (elements.length === 0) return;
 
     gsap.killTweensOf(elements);
-    gsap.set(elements, { opacity: REST_OPACITY, scale: 1 });
+    gsap.set(elements, { opacity: restOpacity, scale: 1 });
     if (reducedMotion) return;
 
     let hovered: number | null = null;
@@ -51,7 +54,7 @@ export function usePieceVisibility({
       const isHovered = hovered === index;
       gsap.killTweensOf(element);
       gsap.to(element, {
-        opacity: isHovered ? 1 : REST_OPACITY,
+        opacity: isHovered ? 1 : restOpacity,
         duration: HOVER_FADE,
         ease: EASE.expo,
       });
@@ -73,9 +76,9 @@ export function usePieceVisibility({
     return () => {
       hoverRef.current = () => {};
       gsap.killTweensOf(elements);
-      gsap.set(elements, { opacity: REST_OPACITY, scale: 1 });
+      gsap.set(elements, { opacity: restOpacity, scale: 1 });
     };
-  }, [innerRefs, activeIndex, caseKey, reducedMotion]);
+  }, [innerRefs, activeIndex, caseKey, reducedMotion, restOpacity]);
 
   const onPieceEnter = useCallback((index: number) => {
     repelRef.current = index;

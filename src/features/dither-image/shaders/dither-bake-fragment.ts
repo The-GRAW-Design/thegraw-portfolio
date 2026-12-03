@@ -7,7 +7,8 @@ import { MAX_PALETTE_STOPS } from "@/features/dither-image/utils/palette";
  * effect, so animating between them never introduces new colors.
  * 1. Gradient map: luminance (texture read as linear, converted to sRGB, like
  *    Figma) + scatter + offset -> position on the palette ramp. Without stops
- *    (no palette) the source keeps its own colors.
+ *    (no palette) the source keeps its own colors. A source already on the
+ *    ramp (uRampSource) gives its position back from its color, no offset.
  * 2. Quantization: per-channel Bayer 16x16 ("Dither") or flat ("Pixelate").
  *    Figma rasterizes effects at 1.25x and downsamples; ordered dithering is
  *    supersampled per pixel to match that texture. Brightness and contrast
@@ -32,12 +33,14 @@ export const DITHER_BAKE_FRAGMENT_SHADER = /* glsl */ `
   uniform float uSubsamples;
   uniform float uOffset;
   uniform float uScatter;
+  uniform float uScatterLift;
   uniform float uSeed;
   uniform vec2 uPhase;
   uniform int uQuantize;
   uniform float uLevels;
   uniform float uBrightness;
   uniform float uContrast;
+  uniform int uRampSource;
 
   float hash(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -78,6 +81,25 @@ export const DITHER_BAKE_FRAGMENT_SHADER = /* glsl */ `
     return uColors[uStopCount - 1];
   }
 
+  // The place on the ramp of a color already on it: the closest point of
+  // its segments.
+  float rampPosition(vec3 c) {
+    float best = 1e9;
+    float position = 0.0;
+    for (int i = 0; i < MAX_STOPS - 1; i++) {
+      if (i >= uStopCount - 1) break;
+      vec3 a = uColors[i];
+      vec3 d = uColors[i + 1] - a;
+      float along = clamp(dot(c - a, d) / max(dot(d, d), 1e-6), 0.0, 1.0);
+      vec3 gap = c - (a + along * d);
+      float distance = dot(gap, gap);
+      if (distance < best) {
+        best = distance;
+        position = mix(uStops[i], uStops[i + 1], along);
+      }
+    }
+    return position;
+  }
   float bayer(vec2 cell) {
     return texture2D(uBayer, (mod(cell, BAYER_SIZE) + 0.5) / BAYER_SIZE).r;
   }
@@ -91,9 +113,19 @@ export const DITHER_BAKE_FRAGMENT_SHADER = /* glsl */ `
     vec2 cell = floor(px / sampleCell);
     vec3 source = texture2D(uImage, clamp(frameUv((cell + 0.5) * sampleCell / uResolution), 0.0, 1.0)).rgb;
     float scatter = (hash(cell + uSeed * 37.0) - 0.5) * uScatter;
-    vec3 color = uStopCount > 0
-      ? gradientMap(clamp(figmaLuma(source) + scatter - uOffset, 0.0, 1.0))
-      : source;
+    float ramp = uRampSource == 1 ? rampPosition(source) : figmaLuma(source) - uOffset;
+    vec3 color = source;
+    if (uStopCount > 0) {
+      color = gradientMap(clamp(ramp + scatter, 0.0, 1.0));
+      // Only part of the scatter may brighten the cell (uScatterLift).
+      if (uScatterLift < 1.0) {
+        vec3 luma = vec3(0.2126, 0.7152, 0.0722);
+        vec3 base = gradientMap(clamp(ramp, 0.0, 1.0));
+        if (dot(color, luma) > dot(base, luma)) {
+          color = gradientMap(clamp(ramp + scatter * uScatterLift, 0.0, 1.0));
+        }
+      }
+    }
 
     float steps = uLevels - 1.0;
     if (uQuantize != 0) {
