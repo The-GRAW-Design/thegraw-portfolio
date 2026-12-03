@@ -150,7 +150,7 @@ export function ProjectDetailSection({ project }: ProjectDetailSectionProps) {
                 <ComingSoon
                   image={project.hero?.src}
                   scale="page"
-                  sizes="92vw"
+                  sizes={GALLERY_SIZES.soon}
                   priority
                 />
               </div>
