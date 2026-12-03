@@ -392,9 +392,10 @@ export function useSwordScene(
           },
         })
       : null;
-    // The model loads after the page's own files, and its shaders compile
-    // in the background where the browser can (KHR_parallel_shader_compile),
-    // so neither holds up the page nor stalls a frame.
+    // The model and the room it reflects load after the page's own files,
+    // and its shaders compile in the background where the browser can
+    // (KHR_parallel_shader_compile), so neither holds up the page nor stalls
+    // a frame.
     let pending: THREE.Object3D | null = null;
     const prepare = async () => {
       const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
