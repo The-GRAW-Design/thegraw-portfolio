@@ -409,9 +409,11 @@ export function HomeCases({ band }: HomeCasesProps) {
                   style={collageBoxStyle(collage.main, collageSize)}
                   onClick={(event) => openCase(event, project, main)}
                 >
+                  {/* Far below the hero: loads lazily like the rest (the
+                      server render has the phone collage, so a preload of
+                      it would be wasted on desktop). */}
                   <CollageImage
                     src={main}
-                    priority={index === 0}
                     className="transition-transform duration-700 ease-power3 group-hover:scale-[1.03]"
                   />
                 </Link>

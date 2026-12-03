@@ -1,5 +1,11 @@
 import type { ProjectGallery, ProjectMedia, ProjectRow } from "@/types/project";
 
+/** `sizes` of a gallery box: full width, or one of a row. */
+export const GALLERY_SIZES = {
+  single: "(min-width: 1024px) 92vw, 100vw",
+  row: "(min-width: 1024px) 46vw, 50vw",
+} as const;
+
 /** A case's gallery boxes in page order: one per row, or side by side. */
 export function galleryItems(
   gallery: ProjectGallery,
@@ -29,9 +35,15 @@ export function mediaSources(media: ProjectMedia): readonly string[] {
     : media.logo.layers.map((layer) => layer.src);
 }
 
-/** Every image file of the gallery, in page order. */
-export function galleryImageSources(gallery: ProjectGallery): string[] {
+/** Every image file of the gallery, in page order, with its `sizes`. */
+export function galleryImageSources(
+  gallery: ProjectGallery,
+): { src: string; sizes: string }[] {
+  const withSizes = (media: ProjectMedia, sizes: string) =>
+    mediaSources(media).map((src) => ({ src, sizes }));
   return galleryItems(gallery).flatMap((item) =>
-    "row" in item ? item.row.flatMap(mediaSources) : mediaSources(item),
+    "row" in item
+      ? item.row.flatMap((media) => withSizes(media, GALLERY_SIZES.row))
+      : withSizes(item, GALLERY_SIZES.single),
   );
 }

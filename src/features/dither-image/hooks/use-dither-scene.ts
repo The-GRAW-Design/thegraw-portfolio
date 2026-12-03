@@ -24,6 +24,7 @@ import {
   resolvePalette,
 } from "@/features/dither-image/utils/palette";
 import { gsap } from "@/lib/gsap";
+import { loadImageTexture, releaseTexture } from "@/lib/three-image-texture";
 
 const MAX_DPR = 2;
 /** AV1, Main profile, level 5.0, 10-bit: the 2560×1440 video encodes. */
@@ -288,6 +289,17 @@ export function useDitherScene(
     bakeScene.add(new THREE.Mesh(geometry, bakeMaterial));
     const presentScene = new THREE.Scene();
     presentScene.add(new THREE.Mesh(geometry, presentMaterial));
+    // Both shaders compile in the background where the browser can
+    // (KHR_parallel_shader_compile) while the image loads, each for where it
+    // draws (the bake into its targets, the present to the canvas), so the
+    // first frame does not stall on them.
+    renderer.setRenderTarget(bakeTargets[0]);
+    const bakeCompiled = renderer.compileAsync(bakeScene, camera);
+    renderer.setRenderTarget(null);
+    const compiled = Promise.all([
+      bakeCompiled,
+      renderer.compileAsync(presentScene, camera),
+    ]);
 
     const bake = () => {
       const uniforms = bakeMaterial.uniforms;
@@ -408,9 +420,11 @@ export function useDitherScene(
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       updateLoop();
+      startVideoWhenDue();
     });
     intersectionObserver.observe(container);
 
+    let videoShown = false;
     const show = (texture: THREE.Texture, width: number, height: number) => {
       // Raw values: the bake shader converts them like Figma does.
       texture.colorSpace = THREE.NoColorSpace;
@@ -422,6 +436,8 @@ export function useDitherScene(
       // dither over it. The fallback samples it the same way.
       texture.magFilter = THREE.NearestFilter;
       texture.generateMipmaps = false;
+      // The video replaces its still (see below).
+      releaseTexture(imageTexture);
       bakeMaterial.uniforms.uImage.value = texture;
       bakeMaterial.uniforms.uImageSize.value.set(width, height);
       imageTexture = texture;
@@ -432,7 +448,11 @@ export function useDitherScene(
       setUniforms(animated);
     };
 
-    if (video) {
+    // A video plays from its still (`src`, its first frame), which forms the
+    // image at once; the video itself starts loading once the page has loaded
+    // and the image is on screen, so its megabytes never hold up the page's
+    // own files nor load for a panel nobody reaches.
+    const startVideo = (url: string) => {
       // Muted and inline, so browsers let it play on its own.
       const element = document.createElement("video");
       element.muted = true;
@@ -441,7 +461,7 @@ export function useDitherScene(
       element.preload = "auto";
       element.crossOrigin = "anonymous";
       element.src =
-        videoAv1 && element.canPlayType(AV1_VIDEO_TYPE) ? videoAv1 : video;
+        videoAv1 && element.canPlayType(AV1_VIDEO_TYPE) ? videoAv1 : url;
       player = element;
       followClock = !("requestVideoFrameCallback" in element);
       if (!followClock) {
@@ -454,33 +474,54 @@ export function useDitherScene(
       element.addEventListener(
         "loadeddata",
         () => {
-          if (disposed) return;
-          const texture = new THREE.VideoTexture(element);
-          // Its first frame is there even before it plays.
-          texture.needsUpdate = true;
-          show(texture, element.videoWidth, element.videoHeight);
+          videoShown = true;
+          compiled.then(() => {
+            if (disposed) return;
+            const texture = new THREE.VideoTexture(element);
+            // Its first frame is there even before it plays.
+            texture.needsUpdate = true;
+            show(texture, element.videoWidth, element.videoHeight);
+          });
         },
         { once: true },
       );
       updateLoop();
-    } else {
-      new THREE.TextureLoader()
-        .loadAsync(src)
-        .then((texture) => {
-          if (disposed) {
-            texture.dispose();
-            return;
-          }
-          const image = texture.image as { width: number; height: number };
-          show(texture, image.width, image.height);
-        })
-        .catch(() => {
-          // Leave the container background visible if the image fails.
-        });
+    };
+
+    Promise.all([loadImageTexture(src), compiled])
+      .then(([texture]) => {
+        if (disposed || videoShown) {
+          releaseTexture(texture);
+          return;
+        }
+        const image = texture.image as { width: number; height: number };
+        show(texture, image.width, image.height);
+      })
+      .catch(() => {
+        // Leave the container background visible if the image fails.
+      });
+
+    let pageLoaded = false;
+    function startVideoWhenDue() {
+      if (video && pageLoaded && visible && !player && !disposed)
+        startVideo(video);
+    }
+    let videoTimer = 0;
+    const onPageLoad = () => {
+      videoTimer = window.setTimeout(() => {
+        pageLoaded = true;
+        startVideoWhenDue();
+      }, 0);
+    };
+    if (video) {
+      if (document.readyState === "complete") onPageLoad();
+      else window.addEventListener("load", onPageLoad, { once: true });
     }
 
     return () => {
       disposed = true;
+      window.removeEventListener("load", onPageLoad);
+      window.clearTimeout(videoTimer);
       gsap.ticker.remove(tick);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
@@ -489,7 +530,7 @@ export function useDitherScene(
       presentMaterial.dispose();
       bakeTargets.forEach((target) => target.dispose());
       bayerTexture.dispose();
-      imageTexture?.dispose();
+      releaseTexture(imageTexture);
       if (player) {
         if (!followClock) player.cancelVideoFrameCallback(frameRequest);
         player.pause();

@@ -66,11 +66,25 @@ export function CasesTrack({
       const thumb = thumbRef.current;
       if (!viewport || !track || !thumb) return;
 
-      const range = () => Math.min(0, viewport.clientWidth - track.scrollWidth);
+      // Sizes are measured when they change, not read every frame (a read
+      // right after the frame's transform would force a layout).
+      let viewportWidth = viewport.clientWidth;
+      let trackWidth = track.scrollWidth;
+      /** Something besides the position changed since the last frame drawn. */
+      let stale = true;
+      const resizeObserver = new ResizeObserver(() => {
+        viewportWidth = viewport.clientWidth;
+        trackWidth = track.scrollWidth;
+        stale = true;
+      });
+      resizeObserver.observe(viewport);
+      resizeObserver.observe(track);
+
+      const range = () => Math.min(0, viewportWidth - trackWidth);
       const clamp = (value: number) => gsap.utils.clamp(range(), 0, value);
       const desktop = window.matchMedia(DESKTOP_QUERY).matches;
       let target = clamp(
-        viewport.clientWidth * (desktop ? startOffset : mobileStartOffset),
+        viewportWidth * (desktop ? startOffset : mobileStartOffset),
       );
       let x = target;
       let dragging: { pointer: number; start: number; from: number } | null =
@@ -121,16 +135,23 @@ export function CasesTrack({
         const left = card.offsetLeft + x;
         const right = left + card.offsetWidth;
         if (left < 0) target = clamp(target - left);
-        else if (right > viewport.clientWidth)
-          target = clamp(target - (right - viewport.clientWidth));
+        else if (right > viewportWidth)
+          target = clamp(target - (right - viewportWidth));
       };
 
+      let drawnX = Number.NaN;
       const tick = (_time: number, deltaTime: number) => {
         const ease = reducedMotion ? 1 : 1 - Math.pow(0.86, deltaTime / 16.67);
         x += (target - x) * ease;
+        // Settled (closer than the 0.01px the transform is written with):
+        // nothing to draw until the target or a size changes.
+        if (Math.abs(target - x) < 0.005) x = target;
+        if (x === drawnX && !stale) return;
+        drawnX = x;
+        stale = false;
         track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
         const min = range();
-        const visible = Math.min(1, viewport.clientWidth / track.scrollWidth);
+        const visible = Math.min(1, viewportWidth / trackWidth);
         const progress = min < 0 ? x / min : 0;
         thumb.style.width = `${visible * 100}%`;
         thumb.style.left = `${progress * (1 - visible) * 100}%`;
@@ -146,6 +167,7 @@ export function CasesTrack({
       gsap.ticker.add(tick);
       return () => {
         gsap.ticker.remove(tick);
+        resizeObserver.disconnect();
         viewport.removeEventListener("wheel", onWheel);
         viewport.removeEventListener("pointerdown", onPointerDown);
         viewport.removeEventListener("pointermove", onPointerMove);

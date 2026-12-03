@@ -5,7 +5,11 @@ import { Reveal } from "@/components/ui/reveal";
 import { SplitReveal } from "@/components/ui/split-reveal";
 import { ProjectOverview } from "@/components/sections/project-overview";
 import type { Project, ProjectMedia, ProjectRow } from "@/types/project";
-import { galleryImageSources, galleryItems } from "@/utils/project-gallery";
+import {
+  GALLERY_SIZES,
+  galleryImageSources,
+  galleryItems,
+} from "@/utils/project-gallery";
 
 type ProjectDetailSectionProps = {
   project: Project;
@@ -28,7 +32,7 @@ function GalleryRow({ row, priority }: { row: ProjectRow; priority: boolean }) {
         >
           <GalleryImage
             media={media}
-            sizes="(min-width: 1024px) 46vw, 50vw"
+            sizes={GALLERY_SIZES.row}
             className="p-0 lg:p-0"
             priority={priority}
           />
@@ -106,7 +110,7 @@ export function ProjectDetailSection({ project }: ProjectDetailSectionProps) {
               ) : (
                 <GalleryImage
                   media={item}
-                  sizes="(min-width: 1024px) 92vw, 100vw"
+                  sizes={GALLERY_SIZES.single}
                   className="p-0 lg:p-0"
                   priority={index === 0}
                 />

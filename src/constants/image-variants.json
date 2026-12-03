@@ -1,0 +1,1416 @@
+{
+  "widths": [
+    320,
+    480,
+    640,
+    960,
+    1280,
+    1920,
+    2560,
+    3840
+  ],
+  "images": {
+    "/images/cases/coming-soon.avif": {
+      "hash": "4598598aebbd",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/cases/covers/allce.avif": {
+      "hash": "265c25aeb9fa",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/cases/covers/e2-company.avif": {
+      "hash": "6db591ef7ec2",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/cases/covers/elle-fanning.avif": {
+      "hash": "3ca24b46bd5d",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/cases/covers/grupo-penguin.avif": {
+      "hash": "2caf9ce4309d",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/cases/covers/lorena-lourenco.avif": {
+      "hash": "ae8bd1ff8896",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/cases/covers/site-naturallis.avif": {
+      "hash": "1e983b32a110",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/cases/covers/tati-hotelzinho-pet.avif": {
+      "hash": "930ceecd108a",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/home/case-studies-texture.webp": {
+      "hash": "2a06570895d5",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/home/contact-texture.webp": {
+      "hash": "e2f622d881cc",
+      "widths": [
+        320,
+        480,
+        640,
+        960
+      ]
+    },
+    "/images/home/hero-banner.webp": {
+      "hash": "02871e77b2a5",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/home/hero-video-poster.webp": {
+      "hash": "17228c945efb",
+      "widths": [
+        640,
+        960
+      ]
+    },
+    "/images/home/sword.webp": {
+      "hash": "ec6b1297e516",
+      "widths": [
+        320,
+        480
+      ]
+    },
+    "/images/home/view-all-band-blurred.webp": {
+      "hash": "7afc27451f12",
+      "widths": [
+        320,
+        480
+      ]
+    },
+    "/images/home/view-all-band.webp": {
+      "hash": "758f8e2d8e36",
+      "widths": []
+    },
+    "/images/menu/cases-video-poster.webp": {
+      "hash": "37b6559f4332",
+      "widths": []
+    },
+    "/images/menu/cases.webp": {
+      "hash": "40502aee8472",
+      "widths": [
+        320
+      ]
+    },
+    "/images/menu/home-video-poster.webp": {
+      "hash": "af67c11527ab",
+      "widths": [
+        480
+      ]
+    },
+    "/images/menu/home.webp": {
+      "hash": "8605d40b4a3e",
+      "widths": [
+        320
+      ]
+    },
+    "/images/menu/services-video-poster.webp": {
+      "hash": "d48d6a2d8249",
+      "widths": []
+    },
+    "/images/menu/services.webp": {
+      "hash": "f6ba4b326d79",
+      "widths": [
+        320
+      ]
+    },
+    "/images/menu/studio-video-poster.webp": {
+      "hash": "c33eeaedf74a",
+      "widths": [
+        320,
+        480
+      ]
+    },
+    "/images/menu/studio.webp": {
+      "hash": "23d21c090d19",
+      "widths": [
+        320,
+        480
+      ]
+    },
+    "/images/projects/allce/app.avif": {
+      "hash": "82be9a6d1fc8",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/allce/card.avif": {
+      "hash": "eead2efeca1b",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/allce/chairs.avif": {
+      "hash": "fbbff17b33bd",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/allce/comfort.avif": {
+      "hash": "53159d099897",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/allce/gym.avif": {
+      "hash": "f391b0eee0da",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/allce/hero.avif": {
+      "hash": "7a1ba2a65b94",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/allce/logo.avif": {
+      "hash": "4e399791a9d9",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/allce/news.avif": {
+      "hash": "05eb921a6092",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/allce/showcase.avif": {
+      "hash": "724f9f581c51",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/allce/solution.avif": {
+      "hash": "e2e86ee8f3b3",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/allce/stage.avif": {
+      "hash": "8df7e5369f0b",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/allce/tshirt.avif": {
+      "hash": "0c613140858f",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/allce/wall.avif": {
+      "hash": "4fa79740f5ff",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/conexao-duo/bags.avif": {
+      "hash": "ed37b58fafcc",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/conexao-duo/campaign.avif": {
+      "hash": "bb0295fc6839",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/conexao-duo/card.avif": {
+      "hash": "26f628d00808",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/conexao-duo/colors.avif": {
+      "hash": "8cf1ba90fe2e",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/conexao-duo/flag.avif": {
+      "hash": "9b6a9ec33aab",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/conexao-duo/hero.avif": {
+      "hash": "c384c4b35d23",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/conexao-duo/inegociavel.avif": {
+      "hash": "34f19c3df5a3",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/conexao-duo/posts.avif": {
+      "hash": "763940400dd8",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/conexao-duo/seo.avif": {
+      "hash": "a5c3271f5255",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/conexao-duo/stamp.avif": {
+      "hash": "c60fe0c6244d",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/conexao-duo/symbol.avif": {
+      "hash": "d89a7b2b6259",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/e2-company/consultancy.avif": {
+      "hash": "34ee257c4de8",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/e2-company/cta.avif": {
+      "hash": "f36232ed9afa",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/e2-company/diagnosis.avif": {
+      "hash": "506d65195763",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/e2-company/faq.avif": {
+      "hash": "07dafc592cbc",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/e2-company/form.avif": {
+      "hash": "70950f0d8766",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/e2-company/growth.avif": {
+      "hash": "690ee22b2678",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/e2-company/hero.avif": {
+      "hash": "13b82dc49746",
+      "widths": [
+        320,
+        480,
+        640,
+        960
+      ]
+    },
+    "/images/projects/e2-company/home.avif": {
+      "hash": "aecb5298ca49",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/e2-company/method.avif": {
+      "hash": "ba7ad834082d",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/e2-company/overview.avif": {
+      "hash": "8c521504f5d8",
+      "widths": [
+        320,
+        480,
+        640,
+        960
+      ]
+    },
+    "/images/projects/e2-company/purpose.avif": {
+      "hash": "e8911ff86914",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/elle-fanning/card.avif": {
+      "hash": "9c79c6afd17c",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/elle-fanning/character-open.avif": {
+      "hash": "12407a806d8c",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/elle-fanning/characters-arc.avif": {
+      "hash": "2d0f0d56592f",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/elle-fanning/characters.avif": {
+      "hash": "ad048bf4ffb3",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/elle-fanning/editorial.avif": {
+      "hash": "f354696eb178",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/elle-fanning/filmography.avif": {
+      "hash": "4b959ab6c1b0",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/elle-fanning/hero.avif": {
+      "hash": "720b3a8ddb8c",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/elle-fanning/home-cover.avif": {
+      "hash": "564a6fda4d01",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/elle-fanning/home.avif": {
+      "hash": "7411a5c7c094",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/elle-fanning/loader.avif": {
+      "hash": "69faee107795",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/elle-fanning/loading.avif": {
+      "hash": "6ab6500be943",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/elle-fanning/maleficent.avif": {
+      "hash": "8c0c764ba343",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/elle-fanning/now-showing.avif": {
+      "hash": "fc88e65d577b",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920,
+        2560
+      ]
+    },
+    "/images/projects/elle-fanning/now.avif": {
+      "hash": "32887f3be349",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/elle-fanning/people.avif": {
+      "hash": "aa4fe8bf8b19",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/elle-fanning/phones.avif": {
+      "hash": "90cb779acbce",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/elle-fanning/showcase.avif": {
+      "hash": "9064c5f338b7",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/gilberto-do-acordeon/card.avif": {
+      "hash": "9b816f0cc561",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/gilberto-do-acordeon/hero.avif": {
+      "hash": "d9f26e418c4f",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/grupo-penguin/bags.avif": {
+      "hash": "a35ef8a7ea65",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/grupo-penguin/basket.avif": {
+      "hash": "d9619eec0f93",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/grupo-penguin/billboard.avif": {
+      "hash": "eab9a17e3366",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/grupo-penguin/card.avif": {
+      "hash": "9274b656b804",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/grupo-penguin/collage-bottom.avif": {
+      "hash": "9c7dcd40e47d",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/grupo-penguin/collage-left.avif": {
+      "hash": "1ea24f9cdc2f",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/grupo-penguin/collage-main-portrait.avif": {
+      "hash": "a15b86ed7c3d",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/grupo-penguin/collage-main.avif": {
+      "hash": "e785364856eb",
+      "widths": [
+        320,
+        480,
+        640,
+        960
+      ]
+    },
+    "/images/projects/grupo-penguin/collage-right.avif": {
+      "hash": "874f3946761f",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/grupo-penguin/collage-top.avif": {
+      "hash": "928cb555f358",
+      "widths": [
+        320,
+        480,
+        640,
+        960
+      ]
+    },
+    "/images/projects/grupo-penguin/hero.avif": {
+      "hash": "5667bca66878",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/grupo-penguin/keys.avif": {
+      "hash": "bdf965bdb34e",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/grupo-penguin/magazine.avif": {
+      "hash": "5788b58e617b",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/grupo-penguin/palette.avif": {
+      "hash": "8245a2d90a5a",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/grupo-penguin/showcase.avif": {
+      "hash": "102b02eca764",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/grupo-penguin/signage.avif": {
+      "hash": "9da1b9e256e9",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/grupo-penguin/tags.avif": {
+      "hash": "0977b04babdd",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/lorena-lourenco/about.avif": {
+      "hash": "71afcf2dd71a",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/lorena-lourenco/cavas.avif": {
+      "hash": "2cdd716ed45e",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/lorena-lourenco/collage-bottom.avif": {
+      "hash": "46388c74f9ef",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/lorena-lourenco/collage-left.avif": {
+      "hash": "68650db3fc28",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/lorena-lourenco/collage-main.avif": {
+      "hash": "7665b4803548",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/lorena-lourenco/collage-right.avif": {
+      "hash": "deec45b6fb25",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/lorena-lourenco/collage-top.avif": {
+      "hash": "1ab7030ec42e",
+      "widths": [
+        320,
+        480,
+        640,
+        960
+      ]
+    },
+    "/images/projects/lorena-lourenco/gilroy.avif": {
+      "hash": "c4cad48812be",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/lorena-lourenco/hero.avif": {
+      "hash": "c6b95ec2e663",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/lorena-lourenco/logo-dark.avif": {
+      "hash": "bb8df1c2f95c",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/lorena-lourenco/logo-light.avif": {
+      "hash": "a0ab860358ec",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/lorena-lourenco/palette.avif": {
+      "hash": "04dc7d855845",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/lorena-lourenco/portraits.avif": {
+      "hash": "79d2f8205062",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/lorena-lourenco/versions.avif": {
+      "hash": "917860510044",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/site-naturallis/before-after.avif": {
+      "hash": "a5448acf786c",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/site-naturallis/care.avif": {
+      "hash": "6a951b997bf7",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/site-naturallis/cta.avif": {
+      "hash": "afed194ce151",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/site-naturallis/footer.avif": {
+      "hash": "6ae4697a73b0",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/site-naturallis/hero.avif": {
+      "hash": "c8f07ef2cd3c",
+      "widths": [
+        320,
+        480,
+        640,
+        960
+      ]
+    },
+    "/images/projects/site-naturallis/home.avif": {
+      "hash": "015b1bf7233e",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/site-naturallis/product.avif": {
+      "hash": "39f9be341a10",
+      "widths": [
+        320,
+        480,
+        640,
+        960
+      ]
+    },
+    "/images/projects/site-naturallis/products.avif": {
+      "hash": "9b1bfc1d7290",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/site-naturallis/shop.avif": {
+      "hash": "97a0916c1df9",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/site-naturallis/skin-line.avif": {
+      "hash": "14b108a32756",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/site-naturallis/testimonials.avif": {
+      "hash": "a1a2af2fd8fb",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/backpack.avif": {
+      "hash": "852d91c8682b",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/cape.avif": {
+      "hash": "21b0c577ef4e",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/collage-bottom.avif": {
+      "hash": "22237394db76",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/collage-left.avif": {
+      "hash": "241fbd6a525f",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/collage-main.avif": {
+      "hash": "8c326fb03bc7",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/collage-right.avif": {
+      "hash": "c304d2e553c9",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/collage-top.avif": {
+      "hash": "a6fde16b1b5e",
+      "widths": [
+        320,
+        480,
+        640,
+        960
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/dogs.avif": {
+      "hash": "ca2e813cf272",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/hero-dog.avif": {
+      "hash": "23886abeaa81",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/hero.avif": {
+      "hash": "930ceecd108a",
+      "widths": [
+        320,
+        480,
+        640
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/laptop.avif": {
+      "hash": "9af5d9e71668",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/logo-patterns.avif": {
+      "hash": "6442ecf3c8ad",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/logo.avif": {
+      "hash": "1097eb98ac6a",
+      "widths": [
+        320,
+        480,
+        640,
+        960
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/poster.avif": {
+      "hash": "f803f82e7feb",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/ribbon.avif": {
+      "hash": "5faa32f5f050",
+      "widths": [
+        320,
+        480,
+        640,
+        960
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/tape.avif": {
+      "hash": "8675092be5ff",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/tshirt.avif": {
+      "hash": "5d395f7f5193",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/projects/tati-hotelzinho-pet/versions.avif": {
+      "hash": "410abdef02fe",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/shared/footer-figure.webp": {
+      "hash": "884559f5bd6c",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/studio/foundations-video-poster.webp": {
+      "hash": "b50fa76f273e",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280
+      ]
+    },
+    "/images/studio/foundations.webp": {
+      "hash": "e269a209f416",
+      "widths": [
+        320,
+        640,
+        960
+      ]
+    },
+    "/images/studio/hero-texture.webp": {
+      "hash": "22547fb471c9",
+      "widths": [
+        480
+      ]
+    },
+    "/images/studio/pillars-video-poster.webp": {
+      "hash": "82a7643927dc",
+      "widths": [
+        320,
+        480
+      ]
+    },
+    "/images/studio/pillars.webp": {
+      "hash": "b33676c8c942",
+      "widths": [
+        320,
+        640
+      ]
+    },
+    "/images/studio/purpose-video-poster.webp": {
+      "hash": "ed8015831e5f",
+      "widths": [
+        320,
+        480,
+        1280
+      ]
+    },
+    "/images/studio/purpose.webp": {
+      "hash": "734d33232844",
+      "widths": [
+        960
+      ]
+    },
+    "/images/studio/team-alan-erick.webp": {
+      "hash": "48e88b9dd3b4",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920,
+        2560
+      ]
+    },
+    "/images/studio/team-andre-goncalves.webp": {
+      "hash": "76aa98345d4a",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920,
+        2560
+      ]
+    },
+    "/images/studio/team-erik-elias.webp": {
+      "hash": "44adc47ccd72",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "/images/studio/team-tata-gomes.webp": {
+      "hash": "ca9f95edb18b",
+      "widths": [
+        320,
+        480,
+        640,
+        960,
+        1280,
+        1920,
+        2560
+      ]
+    }
+  }
+}

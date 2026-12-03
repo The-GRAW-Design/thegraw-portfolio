@@ -49,7 +49,9 @@ export function SwordSlot({ name, rest, className }: SwordSlotProps) {
           CENTERED,
           REST[rest.base],
           REST_LG[rest.lg],
-          "invisible in-data-[sword=static]:visible",
+          // Not displayed (so, lazy, not even fetched) while the 3D sword
+          // shows.
+          "hidden in-data-[sword=static]:block",
         )}
       />
     </div>

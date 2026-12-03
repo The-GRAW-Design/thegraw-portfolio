@@ -1,5 +1,6 @@
 "use client";
 
+import { getImageProps } from "next/image";
 import { useEffect } from "react";
 
 /** Images fetched at once: the next ones in page order arrive first. */
@@ -9,17 +10,21 @@ const IDLE_TIMEOUT = 1200;
 
 type NetworkInformation = { saveData?: boolean };
 
+/** An image of the page and the `sizes` it shows at. */
+export type WarmupImage = { src: string; sizes: string };
+
 /**
  * Fetches `sources` in the background, in order and a couple at a time,
  * once the page has loaded, so the lazy images further down are already in
  * the browser cache when the scroll reaches them (instead of starting to
- * load only then). Skipped when the visitor asked to save data.
+ * load only then). Each takes the copy its `<img>` will pick from the same
+ * srcset and sizes. Skipped when the visitor asked to save data.
  */
-export function useImageWarmup(sources: readonly string[]) {
-  const key = sources.join("\n");
+export function useImageWarmup(sources: readonly WarmupImage[]) {
+  const key = JSON.stringify(sources);
 
   useEffect(() => {
-    const queue = key ? key.split("\n") : [];
+    const queue = JSON.parse(key) as WarmupImage[];
     const connection = (
       navigator as Navigator & {
         connection?: NetworkInformation;
@@ -32,13 +37,18 @@ export function useImageWarmup(sources: readonly string[]) {
     const warmed: HTMLImageElement[] = [];
 
     const next = () => {
-      const src = queue.shift();
-      if (cancelled || !src) return;
+      const source = queue.shift();
+      if (cancelled || !source) return;
+      const { props } = getImageProps({ ...source, alt: "", fill: true });
       const image = new Image();
       image.decoding = "async";
       image.fetchPriority = "low";
       image.onload = image.onerror = next;
-      image.src = src;
+      if (props.srcSet) {
+        image.sizes = props.sizes ?? source.sizes;
+        image.srcset = props.srcSet;
+      }
+      image.src = props.src;
       warmed.push(image);
     };
     const start = () => {
