@@ -264,11 +264,14 @@ export function useSwordScene(
         toHilt.y * reach * intro.travel +
         Math.sin(time * 0.9) * IDLE.float * (1 - intro.travel);
 
-      // The cursor, or the phone's tilt (both -1–1 on the screen axes).
+      // The cursor, or the phone's tilt (both -1–1 on the screen axes). On
+      // phones the tilt only moves it in the hero: it fades out as the sword
+      // settles into "Projetos", where it lies still (asked on 2026-12-03).
       const input = finePointer ? pointer : deviceTilt.current;
+      const follow = finePointer ? 1 : 1 - eased;
       const lag = 1 - Math.pow(0.92, frames);
-      tilt.x += (input.y - tilt.x) * lag;
-      tilt.y += (input.x - tilt.y) * lag;
+      tilt.x += (input.y * follow - tilt.x) * lag;
+      tilt.y += (input.x * follow - tilt.y) * lag;
       const shift = finePointer ? 0 : TILT_SHIFT * (1 - intro.travel);
 
       // Turns over once while it settles into "Projetos".
