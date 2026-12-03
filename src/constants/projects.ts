@@ -195,6 +195,8 @@ const ALL_PROJECTS: readonly Project[] = [
     category: "brand identy",
     services: ["branding"],
     cover: cover("allce"),
+    // The hat and the shirt, not the shirt alone.
+    cardPosition: "object-[50%_15%]",
     hero: hero("allce"),
     collage: {
       main: asset("/images/projects/allce/wall.avif"),
@@ -443,12 +445,9 @@ const ALL_PROJECTS: readonly Project[] = [
     // The Figma page has two boxes after "results" (its third one is empty).
     gallery: {
       lead: [LORENA_WIDE("logo-light")],
-      split: image(
-        "lorena-lourenco",
-        "logo-dark",
-        FIGMA_SPLIT.width,
-        FIGMA_SPLIT.height,
-      ),
+      // A 16:9 image: in the full-width box of the 2.0 page, not the
+      // first version's square one, which cut its sides.
+      split: LORENA_WIDE("logo-dark"),
       middle: [
         [LORENA_WIDE("about")],
         [LORENA_WIDE("gilroy")],
@@ -563,12 +562,9 @@ const ALL_PROJECTS: readonly Project[] = [
     logo: CONEXAO_LOGO,
     gallery: {
       lead: [CONEXAO_WIDE("flag")],
-      split: image(
-        "conexao-duo",
-        "symbol",
-        FIGMA_SPLIT.width,
-        FIGMA_SPLIT.height,
-      ),
+      // A 16:9 image: in the full-width box of the 2.0 page, not the
+      // first version's square one, which cut its sides.
+      split: CONEXAO_WIDE("symbol"),
       middle: [
         [CONEXAO_WIDE("colors")],
         [CONEXAO_WIDE("inegociavel")],
@@ -718,6 +714,8 @@ const ALL_PROJECTS: readonly Project[] = [
     category: "brand identy",
     services: ["branding"],
     cover: cover("tati-hotelzinho-pet"),
+    // The dog and the headline of the poster.
+    cardPosition: "object-[50%_35%]",
     hero: { src: asset("/images/projects/tati-hotelzinho-pet/hero-dog.avif") },
     // Figma "Projeto" variant "Projeto 3".
     collage: figmaCollage("tati-hotelzinho-pet"),

@@ -104,6 +104,12 @@ export type Project = {
   /** Card image (all projects, tracks); `null` shows the {EM BREVE} card. */
   cover: string | null;
   /**
+   * Focal point of the cover in the landscape cards of the cases tracks, as
+   * an `object-[x_y]` class: most covers are upright, so those cards show
+   * about half of their height (centered by default).
+   */
+  cardPosition?: string;
+  /**
    * Project page hero, with its focal point as an `object-[x_y]` class;
    * `null` shows the {EM BREVE} glass there instead.
    */

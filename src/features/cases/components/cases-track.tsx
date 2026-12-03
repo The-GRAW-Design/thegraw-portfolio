@@ -208,7 +208,10 @@ export function CasesTrack({
                     fill
                     sizes={sizes}
                     draggable={false}
-                    className="object-cover transition-transform duration-700 ease-power3 group-hover:scale-105 group-focus-visible:scale-105"
+                    className={cn(
+                      "object-cover transition-transform duration-700 ease-power3 group-hover:scale-105 group-focus-visible:scale-105",
+                      project.cardPosition,
+                    )}
                   />
                 ) : (
                   <>
