@@ -443,12 +443,9 @@ const ALL_PROJECTS: readonly Project[] = [
     // The Figma page has two boxes after "results" (its third one is empty).
     gallery: {
       lead: [LORENA_WIDE("logo-light")],
-      split: image(
-        "lorena-lourenco",
-        "logo-dark",
-        FIGMA_SPLIT.width,
-        FIGMA_SPLIT.height,
-      ),
+      // A 16:9 image: in the full-width box of the 2.0 page, not the
+      // first version's square one, which cut its sides.
+      split: LORENA_WIDE("logo-dark"),
       middle: [
         [LORENA_WIDE("about")],
         [LORENA_WIDE("gilroy")],
@@ -563,12 +560,9 @@ const ALL_PROJECTS: readonly Project[] = [
     logo: CONEXAO_LOGO,
     gallery: {
       lead: [CONEXAO_WIDE("flag")],
-      split: image(
-        "conexao-duo",
-        "symbol",
-        FIGMA_SPLIT.width,
-        FIGMA_SPLIT.height,
-      ),
+      // A 16:9 image: in the full-width box of the 2.0 page, not the
+      // first version's square one, which cut its sides.
+      split: CONEXAO_WIDE("symbol"),
       middle: [
         [CONEXAO_WIDE("colors")],
         [CONEXAO_WIDE("inegociavel")],
