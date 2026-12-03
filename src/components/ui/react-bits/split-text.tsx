@@ -11,6 +11,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText as GSAPSplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
+import { useNearViewport } from "@/hooks/use-near-viewport";
 import { cn } from "@/utils/cn";
 
 gsap.registerPlugin(ScrollTrigger, GSAPSplitText, useGSAP);
@@ -159,6 +160,11 @@ export const SplitText = ({
   const liveRef = useRef({ trigger, hoverEffect, accentColor });
   const [fontsLoaded, setFontsLoaded] = useState(fontsAreLoaded);
   const [ready, setReady] = useState(false);
+  // Text revealed on scroll splits as the scroll nears it (it stays hidden
+  // until then), not all at once with the page.
+  const near = useNearViewport(ref, {
+    enabled: trigger === "view" && scrollTrigger === undefined,
+  });
 
   useIsoLayoutEffect(() => {
     onCompleteRef.current = onLetterAnimationComplete;
@@ -179,7 +185,7 @@ export const SplitText = ({
   useGSAP(
     () => {
       const el = ref.current;
-      if (!el || !text || !fontsLoaded) return;
+      if (!el || !text || !fontsLoaded || !near) return;
       el.getBoundingClientRect();
       if (!fontsAreLoaded()) {
         setFontsLoaded(false);
@@ -529,6 +535,7 @@ export const SplitText = ({
         loop,
         loopDelay,
         fontsLoaded,
+        near,
         JSON.stringify(maskStyle),
         JSON.stringify(scrollTrigger),
       ],
