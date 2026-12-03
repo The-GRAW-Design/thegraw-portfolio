@@ -18,6 +18,10 @@ import {
   unpackRoomMap,
 } from "@/features/hero-sword/utils/room-map";
 import { resetSwordWake, SWORD_WAKE } from "@/features/hero-sword/utils/wake";
+import {
+  FRAME_SLACK_SECONDS,
+  TOUCH_FRAME_SECONDS,
+} from "@/constants/frame-rate";
 import { EASE, gsap, ScrollTrigger } from "@/lib/gsap";
 import { releaseTexture } from "@/lib/three-image-texture";
 import { asset } from "@/utils/asset";
@@ -229,8 +233,26 @@ export function useSwordScene(
 
     let last: { x: number; y: number; time: number } | null = null;
     let turntableSpin = 0;
-    const tick = (time: number, deltaTime: number) => {
+    // Time of the ticks skipped on touch screens, added to the next drawn one.
+    let carried = 0;
+    let lastScroll = -1;
+    const tick = (time: number, tickDelta: number) => {
       if (!model) return;
+      carried += tickDelta;
+      const scrolled = window.scrollY !== lastScroll;
+      lastScroll = window.scrollY;
+      // Touch screens: at most ~60 frames a second while the page holds
+      // still. While it scrolls, every frame: the sword keeps to the page in
+      // the same frame. A direct call after a resize always draws.
+      if (
+        !finePointer &&
+        !scrolled &&
+        tickDelta > 0 &&
+        carried / 1000 < TOUCH_FRAME_SECONDS - FRAME_SLACK_SECONDS
+      )
+        return;
+      const deltaTime = carried;
+      carried = 0;
       lastTime = time;
       const frames = Math.min(deltaTime / (1000 / 60), 4);
 
