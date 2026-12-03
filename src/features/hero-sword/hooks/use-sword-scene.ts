@@ -2,7 +2,6 @@
 
 import { useEffect, type RefObject } from "react";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { SwordMode } from "@/features/hero-sword/types";
@@ -14,8 +13,13 @@ import {
   SWORD_LOAD_DELAY,
   SWORD_REVEAL_DELAY,
 } from "@/features/hero-sword/utils/reveal";
+import {
+  loadRoomMap,
+  unpackRoomMap,
+} from "@/features/hero-sword/utils/room-map";
 import { resetSwordWake, SWORD_WAKE } from "@/features/hero-sword/utils/wake";
 import { EASE, gsap, ScrollTrigger } from "@/lib/gsap";
+import { releaseTexture } from "@/lib/three-image-texture";
 import { asset } from "@/utils/asset";
 
 const MAX_DPR = 2;
@@ -146,9 +150,8 @@ export function useSwordScene(
     container.appendChild(canvas);
 
     const scene = new THREE.Scene();
-    // The room the sword reflects, made once the model has loaded (see there).
-    let pmrem: THREE.PMREMGenerator | null = null;
-    let environment: THREE.Texture | null = null;
+    // The room the sword reflects, unpacked once the model has loaded.
+    let roomMap: THREE.WebGLRenderTarget | null = null;
 
     // The light and the reflections turn with the slot angle, so the sword
     // looks the same lying or upright (the Figma uses one photo, rotated).
@@ -395,17 +398,19 @@ export function useSwordScene(
     let pending: THREE.Object3D | null = null;
     const prepare = async () => {
       const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-      const gltf = await loader.loadAsync(asset("/models/sword.glb"));
+      const [gltf, room] = await Promise.all([
+        loader.loadAsync(asset("/models/sword.glb")),
+        loadRoomMap(),
+      ]);
       if (disposed) {
         disposeObject(gltf.scene);
+        releaseTexture(room);
         return;
       }
       // Disposed with the scene if it goes before the model is ready.
       pending = gltf.scene;
-      pmrem = new THREE.PMREMGenerator(renderer);
-      const room = new RoomEnvironment();
-      environment = pmrem.fromScene(room, 0.04).texture;
-      room.dispose();
+      roomMap = unpackRoomMap(renderer, room);
+      const environment = roomMap.texture;
       const anisotropy = renderer.capabilities.getMaxAnisotropy();
       gltf.scene.traverse((object) => {
         if (!(object instanceof THREE.Mesh)) return;
@@ -457,8 +462,7 @@ export function useSwordScene(
       window.removeEventListener("pointermove", onPointerMove);
       if (model) disposeObject(model);
       if (pending) disposeObject(pending);
-      environment?.dispose();
-      pmrem?.dispose();
+      roomMap?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
