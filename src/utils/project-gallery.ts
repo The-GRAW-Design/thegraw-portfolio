@@ -1,9 +1,13 @@
 import type { ProjectGallery, ProjectMedia, ProjectRow } from "@/types/project";
 
-/** `sizes` of a gallery box: full width, or one of a row. */
+/**
+ * `sizes` of a gallery box: full width, or one of a row; `soon`: the
+ * {EM BREVE} box of a case without its gallery yet.
+ */
 export const GALLERY_SIZES = {
   single: "(min-width: 1024px) 92vw, 100vw",
   row: "(min-width: 1024px) 46vw, 50vw",
+  soon: "92vw",
 } as const;
 
 /** A case's gallery boxes in page order: one per row, or side by side. */
