@@ -33,11 +33,7 @@ export function AllProjectsSection() {
           <li key={project.slug}>
             {/* The right column follows the left one; the first row enters
                 as the page paints. */}
-            <Reveal
-              wipe="up"
-              delay={index % 2 ? 0.12 : 0}
-              onPaint={index < 2}
-            >
+            <Reveal wipe="up" delay={index % 2 ? 0.12 : 0} onPaint={index < 2}>
               <TransitionLink
                 href={getProjectHref(project)}
                 className="relative block aspect-[884.5/983]"

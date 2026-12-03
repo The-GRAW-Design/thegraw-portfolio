@@ -441,9 +441,7 @@ export function CasesShowcase() {
           <SwapText direction={direction}>{current?.name ?? ""}</SwapText>
         </p>
 
-        <div
-          className="absolute right-16 bottom-80 flex w-44 flex-col items-center gap-7.25 text-center text-counter lg:top-1/2 lg:right-47 lg:bottom-auto lg:-translate-y-1/2"
-        >
+        <div className="absolute right-16 bottom-80 flex w-44 flex-col items-center gap-7.25 text-center text-counter lg:top-1/2 lg:right-47 lg:bottom-auto lg:-translate-y-1/2">
           {/* The case number rolls like an odometer (React Bits Counter). */}
           <span className="text-white">
             <Counter value={active + 1} minDigits={2} />
