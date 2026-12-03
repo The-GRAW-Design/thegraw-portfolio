@@ -31,8 +31,13 @@ export function AllProjectsSection() {
       <ul className="grid gap-16 lg:mx-auto lg:w-1798 lg:grid-cols-2 lg:gap-29">
         {GRID.map((project, index) => (
           <li key={project.slug}>
-            {/* The right column follows the left one. */}
-            <Reveal wipe="up" delay={index % 2 ? 0.12 : 0}>
+            {/* The right column follows the left one; the first row enters
+                as the page paints. */}
+            <Reveal
+              wipe="up"
+              delay={index % 2 ? 0.12 : 0}
+              onPaint={index < 2}
+            >
               <TransitionLink
                 href={getProjectHref(project)}
                 className="relative block aspect-[884.5/983]"
@@ -53,7 +58,7 @@ export function AllProjectsSection() {
                         sizes="(min-width: 1024px) 47vw, 100vw"
                         priority={index < 2}
                         amount={4}
-                        settle="scroll"
+                        settle={index < 2 ? "paint" : "scroll"}
                       />
                     ) : (
                       <ComingSoon sizes="(min-width: 1024px) 47vw, 100vw" />

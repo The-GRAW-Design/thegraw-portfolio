@@ -126,7 +126,7 @@ export function ProjectDetailSection({ project }: ProjectDetailSectionProps) {
                 priority
               />
             )}
-            <Reveal wipe="up">
+            <Reveal wipe="up" onPaint={!project.logo}>
               <div
                 data-project-hero
                 className="relative w-full overflow-hidden"

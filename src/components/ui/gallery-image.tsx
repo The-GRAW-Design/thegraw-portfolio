@@ -9,7 +9,10 @@ type GalleryImageProps = {
   sizes?: string;
   /** Classes of the frame around the box (its Figma padding). */
   className?: string;
-  /** The first box of the page: its image loads first. */
+  /**
+   * The first box of the page: its image loads first, and it enters as the
+   * page paints instead of once the scripts run.
+   */
   priority?: boolean;
 };
 
@@ -52,6 +55,7 @@ export function GalleryImage({
   return (
     <Reveal
       wipe="up"
+      onPaint={priority}
       className={cn("p-10 lg:p-11", className, media.flush && "lg:pr-0")}
     >
       <div
@@ -66,7 +70,7 @@ export function GalleryImage({
             alt=""
             sizes={sizes}
             priority={priority}
-            settle="scroll"
+            settle={priority ? "paint" : "scroll"}
           />
         )}
       </div>
