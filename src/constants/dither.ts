@@ -33,6 +33,9 @@ export const HERO_DITHER: DitherPreset = {
   pixelSize: 1,
   quantize: "ordered",
   levels: 7,
+  // Phones: a fainter grain, half the step between levels (asked on
+  // 2026-12-03).
+  mobileLevels: 13,
   brightness: 82,
   contrast: 1,
   frame: HERO_FRAME,
@@ -55,6 +58,9 @@ export const HERO_VIDEO_DITHER: DitherPreset = {
   pixelSize: 1,
   quantize: "ordered",
   levels: 7,
+  // Phones: a fainter grain, half the step between levels (asked on
+  // 2026-12-03).
+  mobileLevels: 13,
   brightness: 100,
   contrast: 1,
   frame: COVER_FRAME,

@@ -90,6 +90,11 @@ export type DitherImageProps = {
   quantize?: DitherQuantize;
   /** Quantization levels per channel (Figma "Levels"). */
   levels?: number;
+  /**
+   * `levels` under the desktop layout: more levels, smaller steps between
+   * them, so a fainter grain on phones.
+   */
+  mobileLevels?: number;
   /** Figma "Dither" brightness (%, 100 = unchanged) and contrast (1 = unchanged). */
   brightness?: number;
   contrast?: number;

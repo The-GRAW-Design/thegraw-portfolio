@@ -18,6 +18,10 @@ import {
   unpackRoomMap,
 } from "@/features/hero-sword/utils/room-map";
 import { resetSwordWake, SWORD_WAKE } from "@/features/hero-sword/utils/wake";
+import {
+  FRAME_SLACK_SECONDS,
+  TOUCH_FRAME_SECONDS,
+} from "@/constants/frame-rate";
 import { EASE, gsap, ScrollTrigger } from "@/lib/gsap";
 import { releaseTexture } from "@/lib/three-image-texture";
 import { asset } from "@/utils/asset";
@@ -229,8 +233,26 @@ export function useSwordScene(
 
     let last: { x: number; y: number; time: number } | null = null;
     let turntableSpin = 0;
-    const tick = (time: number, deltaTime: number) => {
+    // Time of the ticks skipped on touch screens, added to the next drawn one.
+    let carried = 0;
+    let lastScroll = -1;
+    const tick = (time: number, tickDelta: number) => {
       if (!model) return;
+      carried += tickDelta;
+      const scrolled = window.scrollY !== lastScroll;
+      lastScroll = window.scrollY;
+      // Touch screens: at most ~60 frames a second while the page holds
+      // still. While it scrolls, every frame: the sword keeps to the page in
+      // the same frame. A direct call after a resize always draws.
+      if (
+        !finePointer &&
+        !scrolled &&
+        tickDelta > 0 &&
+        carried / 1000 < TOUCH_FRAME_SECONDS - FRAME_SLACK_SECONDS
+      )
+        return;
+      const deltaTime = carried;
+      carried = 0;
       lastTime = time;
       const frames = Math.min(deltaTime / (1000 / 60), 4);
 
@@ -264,11 +286,14 @@ export function useSwordScene(
         toHilt.y * reach * intro.travel +
         Math.sin(time * 0.9) * IDLE.float * (1 - intro.travel);
 
-      // The cursor, or the phone's tilt (both -1–1 on the screen axes).
+      // The cursor, or the phone's tilt (both -1–1 on the screen axes). On
+      // phones the tilt only moves it in the hero: it fades out as the sword
+      // settles into "Projetos", where it lies still (asked on 2026-12-03).
       const input = finePointer ? pointer : deviceTilt.current;
+      const follow = finePointer ? 1 : 1 - eased;
       const lag = 1 - Math.pow(0.92, frames);
-      tilt.x += (input.y - tilt.x) * lag;
-      tilt.y += (input.x - tilt.y) * lag;
+      tilt.x += (input.y * follow - tilt.x) * lag;
+      tilt.y += (input.x * follow - tilt.y) * lag;
       const shift = finePointer ? 0 : TILT_SHIFT * (1 - intro.travel);
 
       // Turns over once while it settles into "Projetos".
