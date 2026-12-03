@@ -9,17 +9,22 @@ import { cn } from "@/utils/cn";
  * `--i` steps apart. Quick: 0.25s each, 10ms apart, the whole label in about
  * half a second (asked twice on 2026-12-02; it was 0.4s and 22ms, the pace
  * of "Solicite sua proposta").
+ *
+ * The letters turn away to 89°, not 90°: a letter seen exactly edge-on has
+ * no area, so the browser draws nothing for it ahead of time; turning back
+ * from there, its first frames were not ready, and with a letter starting
+ * every 10ms about half the frames of the roll's first 0.2s were skipped.
  */
 const ROLL =
   "inline-block transition-[transform,translate,scale,rotate,opacity] duration-250 ease-power3 [transition-delay:calc(var(--i)*10ms)] motion-reduce:transition-none";
 
 /** The small letters roll up and away… */
 const ROLL_OUT =
-  "group-hover:-translate-y-full group-hover:rotate-x-90 group-hover:opacity-0 group-focus-visible:-translate-y-full group-focus-visible:rotate-x-90 group-focus-visible:opacity-0";
+  "group-hover:-translate-y-full group-hover:rotate-x-89 group-hover:opacity-0 group-focus-visible:-translate-y-full group-focus-visible:rotate-x-89 group-focus-visible:opacity-0";
 
 /** …while the big ones roll in from below, growing to the Figma size. */
 const ROLL_IN =
-  "translate-y-1/2 scale-25 -rotate-x-90 opacity-0 group-hover:translate-y-0 group-hover:scale-100 group-hover:rotate-x-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:rotate-x-0 group-focus-visible:opacity-100";
+  "translate-y-1/2 scale-25 -rotate-x-89 opacity-0 group-hover:translate-y-0 group-hover:scale-100 group-hover:rotate-x-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:rotate-x-0 group-focus-visible:opacity-100";
 
 /** The label's words, each letter with its place in the roll (spaces too). */
 function splitLetters(text: string) {
