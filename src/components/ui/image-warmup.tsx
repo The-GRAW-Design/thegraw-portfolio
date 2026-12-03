@@ -1,10 +1,10 @@
 "use client";
 
-import { useImageWarmup } from "@/hooks/use-image-warmup";
+import { useImageWarmup, type WarmupImage } from "@/hooks/use-image-warmup";
 
 type ImageWarmupProps = {
-  /** Image URLs in page order. */
-  sources: readonly string[];
+  /** Images in page order, with the `sizes` they show at. */
+  sources: readonly WarmupImage[];
 };
 
 /** Loads a page's images ahead of the scroll (see `useImageWarmup`). */
