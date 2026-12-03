@@ -380,6 +380,7 @@ export function CasesShowcase() {
                     <CollageImage
                       src={project.collage.main}
                       priority={index < 2}
+                      fetchPriority={index === 0 ? "high" : undefined}
                       className="transition-transform duration-700 ease-power3 group-hover:scale-[1.03]"
                     />
                   ) : (
