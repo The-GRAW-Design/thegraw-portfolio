@@ -6,7 +6,8 @@ Estas regras valem para todas as sessões. Siga-as sem exceção.
 
 - Implementar **apenas as telas do Figma indicadas na seção 2**. Não criar páginas extras por conta própria.
 - Projeto **estático**: sem backend, banco de dados, CMS ou API própria. Todo o conteúdo vem do design e de arquivos do projeto.
-- Next.js em **export estático** (`output: 'export'`, `images: { unoptimized: true }`). Proibido: API routes, middleware, server actions ou qualquer coisa que exija servidor. O `build` gera `out/`, pronto para hospedar em qualquer lugar.
+- Next.js em **export estático** (`output: 'export'`). Proibido: API routes, middleware, server actions ou qualquer coisa que exija servidor. O `build` gera `out/`, pronto para hospedar em qualquer lugar.
+- Imagens: sem servidor de imagens, o `next/image` usa um loader próprio (`images.loader: 'custom'`, `src/lib/image-loader.ts`) que escolhe no `srcset` cópias menores feitas antes por `image-variants.mjs` em `public/sized/`. Ao adicionar ou trocar uma imagem em `public/images/`, rodar `npm run images` (também roda antes de `dev` e `build`) e commitar `public/sized/` e `src/constants/image-variants.json` junto com ela.
 
 ## 2. Design (Figma)
 
