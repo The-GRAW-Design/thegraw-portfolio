@@ -41,10 +41,12 @@ type DitherFallbackProps = {
 };
 
 const MAX_DPR = 2;
+/** Longest stretch of drawing before the page gets the thread back. */
+const SLICE_MS = 12;
 
 /**
- * Static render on a 2D canvas (no WebGL, or reduced motion): the same Figma
- * gradient map and quantization as the shader, without motion.
+ * Static render on a 2D canvas (no WebGL on a GPU, or reduced motion): the
+ * same Figma gradient map and quantization as the shader, without motion.
  */
 export function DitherFallback({
   src,
@@ -72,11 +74,15 @@ export function DitherFallback({
     let cancelled = false;
     let source: ImageData | null = null;
     let frameRequest = 0;
+    let sliceTimer = 0;
+    let job = 0;
+    let drawnKey = "";
     const resolved = palette ? resolvePalette(palette) : null;
     const thresholds = createBayerThresholds();
 
     const draw = () => {
       if (!source) return;
+      const pixels = source;
       const { width, height } = container.getBoundingClientRect();
       if (!width || !height) return;
 
@@ -88,11 +94,36 @@ export function DitherFallback({
         dpr,
       );
       const subsamples = quantize === "ordered" ? cellSubsamples : 1;
+      // A resize that keeps the same canvas gives the same picture.
+      const key = `${canvasWidth}x${canvasHeight}/${cell}/${subsamples}`;
+      if (key === drawnKey) return;
+      drawnKey = key;
+
+      const current = ++job;
+      window.clearTimeout(sliceTimer);
       const output = new ImageData(canvasWidth, canvasHeight);
       const alpha = Math.round(opacity * 255);
       const sampleCell = Math.max(cell, 1);
+      let y = 0;
 
-      for (let y = 0; y < canvasHeight; y++) {
+      // Row by row in short slices, so the page never stalls on it; the
+      // canvas changes once, when the whole picture is ready.
+      const drawSlice = () => {
+        if (cancelled || current !== job) return;
+        const sliceEnd = performance.now() + SLICE_MS;
+        for (; y < canvasHeight && performance.now() < sliceEnd; y++) {
+          drawRow(y);
+        }
+        if (y < canvasHeight) {
+          sliceTimer = window.setTimeout(drawSlice, 0);
+          return;
+        }
+        canvas.width = canvasWidth;
+        canvas.height = canvasHeight;
+        context.putImageData(output, 0, 0);
+      };
+
+      const drawRow = (y: number) => {
         for (let x = 0; x < canvasWidth; x++) {
           // Same as the shader: gradient map once per pixel (or coarse cell),
           // or the source's own color without a palette.
@@ -104,22 +135,22 @@ export function DitherFallback({
             frame,
             canvasWidth,
             canvasHeight,
-            source.width,
-            source.height,
+            pixels.width,
+            pixels.height,
           );
           const sx = Math.min(
-            source.width - 1,
-            Math.max(0, Math.floor(u * source.width)),
+            pixels.width - 1,
+            Math.max(0, Math.floor(u * pixels.width)),
           );
           const sy = Math.min(
-            source.height - 1,
-            Math.max(0, Math.floor(v * source.height)),
+            pixels.height - 1,
+            Math.max(0, Math.floor(v * pixels.height)),
           );
-          const index = (sy * source.width + sx) * 4;
+          const index = (sy * pixels.width + sx) * 4;
           const rgb = [
-            source.data[index] / 255,
-            source.data[index + 1] / 255,
-            source.data[index + 2] / 255,
+            pixels.data[index] / 255,
+            pixels.data[index + 1] / 255,
+            pixels.data[index + 2] / 255,
           ] as const;
           const mapped = resolved
             ? scatterColor(
@@ -161,11 +192,9 @@ export function DitherFallback({
           output.data[out + 2] = (sum[2] / count) * 255;
           output.data[out + 3] = alpha;
         }
-      }
+      };
 
-      canvas.width = canvasWidth;
-      canvas.height = canvasHeight;
-      context.putImageData(output, 0, 0);
+      drawSlice();
     };
 
     const scheduleDraw = () => {
@@ -196,6 +225,7 @@ export function DitherFallback({
     return () => {
       cancelled = true;
       cancelAnimationFrame(frameRequest);
+      window.clearTimeout(sliceTimer);
       resizeObserver.disconnect();
     };
   }, [
